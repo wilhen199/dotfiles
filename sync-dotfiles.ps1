@@ -5,9 +5,7 @@ $branch = "windows"
 
 # Ubicaciones de los dotfiles
 $dotfiles = @{
-    ##"PS_profile.ps1"         = "$PROFILE"
-    "$PROFILE" = "PS_profile.ps1"
-    ##"WT_settings.json" = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
+    "$PROFILE"                                                                                    = "PS_profile.ps1"
     "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json" = "WT_settings.json"
 }
 
