@@ -12,7 +12,7 @@ else {
 oh-my-posh init pwsh --config "$themesDir\WF.omp.json" | Invoke-Expression
 
 # Lazy load
-function Load-TerminalIcons {
+function Initialize-TerminalIcons {
     Import-Module Terminal-Icons
 }
 
@@ -24,8 +24,8 @@ Set-Alias -Name histcode -Value Open-FullHistory -Option AllScope -Force
 function Open-FullHistory { code (Get-PSReadLineOption).HistorySavePath }
 
 # winget
-Set-Alias -Name wupgrade -Value winget-get-upgrade -Option AllScope -Force
-function winget-get-upgrade { winget upgrade --all --include-unknown --silent --accept-package-agreements --accept-source-agreements --force }
+Set-Alias -Name wupgrade -Value Update-WingetPackages -Option AllScope -Force
+function Update-WingetPackages { winget upgrade --all --include-unknown --silent --accept-package-agreements --accept-source-agreements --force }
 
 # Firewall Rules
 function Get-FwInfo {
@@ -80,8 +80,6 @@ function ll { lsd -lh --group-dirs=first }
 function lls { lsd -lh --group-dirs=first --sort=time }
 function la { lsd -a --group-dirs=first }
 function lla { lsd -lha --group-dirs=first }
-function .. { cd .. }
-function ... { cd ../.. }
 function df { df -h }
 
 # Permanent FZF configuration
