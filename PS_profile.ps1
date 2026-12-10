@@ -24,8 +24,11 @@ Set-Alias -Name histcode -Value Open-FullHistory -Option AllScope -Force
 function Open-FullHistory { code (Get-PSReadLineOption).HistorySavePath }
 
 # winget
-Set-Alias -Name wupgrade -Value Update-WingetPackages -Option AllScope -Force
-function Update-WingetPackages { winget upgrade --all --include-unknown --silent --accept-package-agreements --accept-source-agreements --force }
+Set-Alias -Name wupgrade -Value Upgrade-WingetPackages -Option AllScope -Force
+function Upgrade-WingetPackages { winget upgrade --all --include-unknown --silent --accept-package-agreements --accept-source-agreements --force }
+
+Set-Alias -Name wupdate -Value Update-WingetPackages -Option AllScope -Force
+function Update-WingetPackages { winget update }
 
 # Firewall Rules
 function Get-FwInfo {
