@@ -116,7 +116,6 @@ function Get-NetInfo {
         Write-Host "Description     : $($adapter.InterfaceDescription)"
         Write-Host "MAC Address     : $($adapter.MacAddress)"
         Write-Host "IPv4 Address    : $ipv4Text"
-        Write-Host "Subnet Mask     : $subnetMask"
         Write-Host "Default Gateway : $gateway"
         Write-Host "IPv6 Address    : $ipv6Text"
         Write-Host "DNS             : $dns"
