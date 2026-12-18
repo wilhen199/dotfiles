@@ -251,6 +251,112 @@ function copydir {
 #  pwd | tr -d "\r\n" | clipcopy
 }
 
+function netinfo() {
+    local iface_path iface state mac description driver vendor model
+    local ipv4_cidr ipv4_address prefix mask_int mask ipv4_text
+    local ipv6_text gateway dns public_ip
+
+    # Loop over every network adapter the kernel knows about
+    for iface_path in /sys/class/net/*; do
+        iface="${iface_path##*/}"
+
+        # Skip the loopback adapter
+        if [ "$iface" = "lo" ]; then
+            continue
+        fi
+
+        # Only show adapters that are UP
+        state="$(cat "$iface_path/operstate" 2>/dev/null)"
+        if [ "$state" != "up" ]; then
+            continue
+        fi
+
+        # ---------- MAC Address ----------
+        mac="$(cat "$iface_path/address" 2>/dev/null)"
+        if [ -z "$mac" ]; then
+            mac="N/A"
+        fi
+
+        # ---------- IPv4 + Subnet Mask ----------
+        # Example of ipv4_cidr: 192.168.10.100/24
+        ipv4_cidr="$(ip -4 -o addr show dev "$iface" 2>/dev/null | awk '{print $4; exit}')"
+
+        if [ -n "$ipv4_cidr" ]; then
+            ipv4_address="${ipv4_cidr%%/*}"
+            prefix="${ipv4_cidr##*/}"
+
+            # Build the subnet mask from the prefix (24 -> 255.255.255.0)
+            mask_int=$(( 4294967296 - 2 ** (32 - prefix) ))
+            mask="$(( mask_int / 16777216 % 256 )).$(( mask_int / 65536 % 256 )).$(( mask_int / 256 % 256 )).$(( mask_int % 256 ))"
+
+            ipv4_text="$ipv4_address/$prefix ($mask)"
+        else
+            ipv4_text="N/A"
+            mask="N/A"
+        fi
+
+        # ---------- IPv6 ----------
+        # Prefer a global address; if there is none, use the link-local one
+        ipv6_text="$(ip -6 -o addr show dev "$iface" scope global 2>/dev/null | awk '{print $4; exit}')"
+        if [ -z "$ipv6_text" ]; then
+            ipv6_text="$(ip -6 -o addr show dev "$iface" scope link 2>/dev/null | awk '{print $4; exit}')"
+        fi
+        if [ -z "$ipv6_text" ]; then
+            ipv6_text="N/A"
+        fi
+
+        # ---------- Default Gateway ----------
+        # The gateway is the word after "via" in the default route line
+        gateway="$(ip -4 route show default dev "$iface" 2>/dev/null | awk '{for (i = 1; i < NF; i++) { if ($i == "via") { print $(i + 1); exit } }}')"
+        if [ -z "$gateway" ]; then
+            gateway="N/A"
+        fi
+
+        # ---------- DNS ----------
+        dns=""
+        # Option 1: per-adapter DNS from systemd-resolved (if it exists)
+        if command -v resolvectl >/dev/null 2>&1; then
+            dns="$(resolvectl dns "$iface" 2>/dev/null | sed 's/^[^:]*: *//')"
+        fi
+        # Option 2: global DNS from /etc/resolv.conf
+        if [ -z "$dns" ]; then
+            dns="$(awk '/^nameserver/ {printf "%s ", $2}' /etc/resolv.conf 2>/dev/null)"
+        fi
+        if [ -n "$dns" ]; then
+            # Put each DNS on its own line, then join them with ", "
+            dns="$(echo "$dns" | tr ' ' '\n' | grep -v '^$' | awk '{printf "%s%s", sep, $0; sep = ", "}')"
+        else
+            dns="N/A"
+        fi
+
+        # ---------- Show the result ----------
+        echo ""
+        printf '\033[36m=== %s ===\033[0m\n' "$iface"
+        printf '%-16s: %s\n' "MAC Address" "$mac"
+        printf '%-16s: %s\n' "IPv4 Address" "$ipv4_text"
+        printf '%-16s: %s\n' "Default Gateway" "$gateway"
+        printf '%-16s: %s\n' "IPv6 Address" "$ipv6_text"
+        printf '%-16s: %s\n' "DNS" "$dns"
+    done
+
+    # ---------- Public IP (once, at the end) ----------
+    public_ip=""
+    if command -v curl >/dev/null 2>&1; then
+        public_ip="$(curl -s --max-time 5 https://api.ipify.org 2>/dev/null)"
+    elif command -v wget >/dev/null 2>&1; then
+        public_ip="$(wget -qO- --timeout=5 https://api.ipify.org 2>/dev/null)"
+    fi
+    if [ -z "$public_ip" ]; then
+        public_ip="Could not get it (no internet or no curl/wget)"
+    fi
+
+    echo ""
+    printf '\033[32m=== Public IP ===\033[0m\n'
+    printf '%-16s: %s\n' "Public IP" "$public_ip"
+    echo ""
+}
+
+
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
