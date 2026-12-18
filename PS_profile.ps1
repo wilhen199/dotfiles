@@ -51,6 +51,90 @@ function Get-FwInfo {
     }
 }
 
+# IP NETWORK INFO
+function Get-NetInfo {
+    # Get only the adapters that are connected (Status = Up)
+    $adapters = Get-NetAdapter | Where-Object { $_.Status -eq "Up" }
+
+    foreach ($adapter in $adapters) {
+        $index = $adapter.ifIndex
+
+        # ---------- IPv4 + Subnet Mask ----------
+        $ipv4Info = Get-NetIPAddress -InterfaceIndex $index -AddressFamily IPv4 -ErrorAction SilentlyContinue | Select-Object -First 1
+
+        if ($ipv4Info) {
+            $prefix = $ipv4Info.PrefixLength
+
+            # Build the subnet mask from the prefix (24 -> 255.255.255.0)
+            $binary = ("1" * $prefix).PadRight(32, "0")
+            $octet1 = [Convert]::ToInt32($binary.Substring(0, 8), 2)
+            $octet2 = [Convert]::ToInt32($binary.Substring(8, 8), 2)
+            $octet3 = [Convert]::ToInt32($binary.Substring(16, 8), 2)
+            $octet4 = [Convert]::ToInt32($binary.Substring(24, 8), 2)
+            $subnetMask = "$octet1.$octet2.$octet3.$octet4"
+
+            $ipv4Text = "$($ipv4Info.IPAddress)/$prefix ($subnetMask)"
+        }
+        else {
+            $ipv4Text = "N/A"
+            $subnetMask = "N/A"
+        }
+
+        # ---------- IPv6 ----------
+        $ipv6Info = Get-NetIPAddress -InterfaceIndex $index -AddressFamily IPv6 -ErrorAction SilentlyContinue | Select-Object -First 1
+
+        if ($ipv6Info) {
+            $ipv6Text = $ipv6Info.IPAddress
+        }
+        else {
+            $ipv6Text = "N/A"
+        }
+
+        # ---------- Default Gateway ----------
+        $config = Get-NetIPConfiguration -InterfaceIndex $index
+
+        if ($config.IPv4DefaultGateway) {
+            $gateway = $config.IPv4DefaultGateway.NextHop
+        }
+        else {
+            $gateway = "N/A"
+        }
+
+        # ---------- DNS ----------
+        $dnsInfo = Get-DnsClientServerAddress -InterfaceIndex $index -AddressFamily IPv4
+
+        if ($dnsInfo.ServerAddresses) {
+            $dns = $dnsInfo.ServerAddresses -join ", "
+        }
+        else {
+            $dns = "N/A"
+        }
+
+        # ---------- Show the result ----------
+        Write-Host ""
+        Write-Host "=== $($adapter.Name) ===" -ForegroundColor Cyan
+        Write-Host "Description     : $($adapter.InterfaceDescription)"
+        Write-Host "MAC Address     : $($adapter.MacAddress)"
+        Write-Host "IPv4 Address    : $ipv4Text"
+        Write-Host "Subnet Mask     : $subnetMask"
+        Write-Host "Default Gateway : $gateway"
+        Write-Host "IPv6 Address    : $ipv6Text"
+        Write-Host "DNS             : $dns"
+    }
+
+    # ---------- Public IP (once, at the end) ----------
+    try {
+        $publicIp = Invoke-RestMethod -Uri "https://api.ipify.org" -TimeoutSec 5
+    }
+    catch {
+        $publicIp = "Could not get it (no internet?)"
+    }
+
+    Write-Host ""
+    Write-Host "=== Public IP ===" -ForegroundColor Green
+    Write-Host "Public IP       : $publicIp"
+    Write-Host ""
+}
 
 # Terraform
 Set-Alias tf terraform
