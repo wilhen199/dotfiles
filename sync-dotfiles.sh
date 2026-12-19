@@ -20,18 +20,40 @@ else
 fi
 
 # Backup Tilix configuration
-echo "💾 Saving Tilix configuration..."
-dconf dump /com/gexperts/Tilix/ > "$TILIX_BACKUP"
-echo "✅ Saved Tilix configuration in $TILIX_BACKUP"
+echo -e "\e[0;36m💾 Saving Tilix configuration..."
+if command -v dconf > /dev/null; then
+    # Save the config and check that the command worked
+    if dconf dump /com/gexperts/Tilix/ > "$TILIX_BACKUP"; then
+        echo -e "\e[0;32m✅ Saved Tilix configuration in $TILIX_BACKUP\e[0m"
+    else
+        echo -e "\e[31m❌ Error: could not save the Tilix configuration"
+    fi
+else
+    echo -e "\e[1;33m⚠️ dconf is not installed. Skipping Tilix backup.\e[0m"
+fi
 
-# Subir cambios si hay modificaciones
+# Push changes
 cd "$REPO_PATH" || exit
 if [ -n "$(git status --porcelain)" ]; then
-    echo "🔄 Uploading change to  GitHub..."
-    git add .
-    git commit -m "🔄 Automatic sync $(date +'%Y-%m-%d %H:%M')"
-    git push origin "$BRANCH"
-    echo "✅ Dotfiles synced and pushed to GitHub"
+    echo = ""
+    echo -e "\e[0;36mChanges detected:\e[0m"
+    git status --short
+    git diff --stat
+
+    printf "Push these changes to GitHub? (y/n) "
+    read -r ANSWER
+
+    ANSWER=$(echo "$ANSWER" | tr '[:upper:]' '[:lower:]')
+    if [ "$ANSWER" = "y" ] || [ "$ANSWER" = "s" ]; then
+        echo -e "\e[0;36m🔄 Uploading change to  GitHub..."
+        git add .
+        git commit -m "🔄 Automatic sync $(date +'%Y-%m-%d %H:%M')"
+        git push origin "$BRANCH"
+
+        echo -e "\e[0;32m✅ Dotfiles synced and pushed to GitHub"
+    else
+        echo -e "\e[1;33m⏸️ Copied to the repo but not pushed. Run the script again to push.'\e[0m"
+    fi
 else
-    echo "✅ No new changes"
+    echo "\e[0;32m✅ No new changes"
 fi
