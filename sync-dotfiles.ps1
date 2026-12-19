@@ -25,28 +25,29 @@ $dotfiles = @{
 
 # Clone or update the repo
 if (-Not (Test-Path $repoPath)) {
+    Write-Host = "⏳ Cloning repository..." -ForegroundColor Cyan
     git clone $repoURL $repoPath
 }
-
+Write-Host = "🔄 Updating repo..." -ForegroundColor Cyan
 Set-Location $repoPath
 git checkout $branch
 git pull origin $branch
+Write-Host ""
 
 # Copy files into repo
 foreach ($source in $dotfiles.Keys) {
     $target = $dotfiles[$source]
     $repoFile = Join-Path $repoPath $target
-
     if (Test-Path $source) {
         Copy-Item -Path $source -Destination $repoFile -Force
         Write-Host "✅ Copied: $source → $repoFile"
     }
     else {
-        Write-Host "⚠️ Warning: $source not found"
+        Write-Host "⚠️ Warning: $source not found" -ForegroundColor Yellow
     }
 }
 
-# Push changes automatically
+# Push changes
 $changes = git status --porcelain
 if ($changes) {
     Write-Host "`nChanges detected:" -ForegroundColor Cyan
@@ -58,10 +59,10 @@ if ($changes) {
         git add .
         git commit -m "🔄 Automatic sync $(Get-Date -Format 'yyyy-MM-dd HH:mm')"
         git push origin $branch
-        Write-Host "✅ Dotfiles synced and pushed to GitHub" -ForegroundColor Green
+        Write-Host "`n✅ Dotfiles synced and pushed to GitHub" -ForegroundColor Green
     }
     else {
-        Write-Host "⏸️ Copied to the repo but not pushed. Run the script again to push." -ForegroundColor Yellow
+        Write-Host "`n⏸️ Copied to the repo but not pushed. Run the script again to push." -ForegroundColor Yellow
     }
 }
 else {
