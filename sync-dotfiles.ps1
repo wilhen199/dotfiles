@@ -67,5 +67,5 @@ if ($changes) {
     }
 }
 else {
-    Write-Host "✅ No new changes" -ForegroundColor Green
+    Write-Host "`n✅ No new changes" -ForegroundColor Green
 }
