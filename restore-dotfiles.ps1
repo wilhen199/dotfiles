@@ -46,7 +46,7 @@ foreach ($source in $dotfiles.Keys) {
         }
 
         Copy-Item -Path $repoFile -Destination $target -Force
-        Write-Host "`n✅ Restored: $repoFile → $target" -ForegroundColor Green
+        Write-Host "✅ Restored: $repoFile → $target"
     }
     else {
         Write-Host "`n⚠️ Warning: $repoFile not found in the repo" -ForegroundColor Yellow
