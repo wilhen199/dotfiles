@@ -45,6 +45,7 @@ if [ -n "$(git status --porcelain)" ]; then
 
     ANSWER=$(echo "$ANSWER" | tr '[:upper:]' '[:lower:]')
     if [ "$ANSWER" = "y" ] || [ "$ANSWER" = "s" ]; then
+        echo ""
         echo -e "\e[0;36m🔄 Uploading change to  GitHub...\e[0m"
         git add .
         git commit -m "🔄 Automatic sync $(date +'%Y-%m-%d %H:%M')"
