@@ -25,12 +25,14 @@ $dotfiles = @{
 
 # Clone or update the repo
 if (-Not (Test-Path $repoPath)) {
+    Write-Host = "⏳ Cloning repository..." -ForegroundColor Cyan
     git clone $repoURL $repoPath
 }
 
 Set-Location $repoPath
 git checkout $branch
 git pull origin $branch
+Write-Host ""
 
 # Restore files from the repo to local locations
 foreach ($source in $dotfiles.Keys) {
@@ -44,12 +46,12 @@ foreach ($source in $dotfiles.Keys) {
         }
 
         Copy-Item -Path $repoFile -Destination $target -Force
-        Write-Host "✅ Restored: $repoFile → $target"
+        Write-Host "`n✅ Restored: $repoFile → $target" -ForegroundColor Green
     }
     else {
-        Write-Host "⚠️ Warning: $repoFile not found in the repo"
+        Write-Host "`n⚠️ Warning: $repoFile not found in the repo" -ForegroundColor Yellow
     }
 }
 
-Write-Host "✅ Dotfiles restoration completed." -ForegroundColor Green
-Write-Host "Close and reopen Windows Terminal to see the changes."
+Write-Host "`n✅ Dotfiles restoration completed." -ForegroundColor Green
+Write-Host "`nClose and reopen Windows Terminal to see the changes." -ForegroundColor Cyan
