@@ -56,6 +56,7 @@ if ($changes) {
 
     $answer = Read-Host "`nPush these changes to GitHub? (y/n)"
     if ($answer.Trim().ToLower() -in @("s", "y")) {
+        Write-Host "`n🔄 Uploading change to  GitHub..." -ForegroundColor Cyan
         git add .
         git commit -m "🔄 Automatic sync $(Get-Date -Format 'yyyy-MM-dd HH:mm')"
         git push origin $branch
@@ -66,5 +67,5 @@ if ($changes) {
     }
 }
 else {
-    Write-Host "✅ No new changes"
+    Write-Host "✅ No new changes" -ForegroundColor Green
 }
