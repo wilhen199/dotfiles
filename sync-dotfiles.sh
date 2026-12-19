@@ -49,7 +49,7 @@ if [ -n "$(git status --porcelain)" ]; then
         git add .
         git commit -m "🔄 Automatic sync $(date +'%Y-%m-%d %H:%M')"
         git push origin "$BRANCH"
-
+        echo ""
         echo -e "\e[0;32m✅ Dotfiles synced and pushed to GitHub"
     else
         echo -e "\e[1;33m⏸️ Copied to the repo but not pushed. Run the script again to push.'\e[0m"
