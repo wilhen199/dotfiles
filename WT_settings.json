@@ -108,6 +108,18 @@
                 "guid": "{0caa0dad-35be-5f56-a8ff-afceeeaa6101}",
                 "hidden": true,
                 "name": "S\u00edmbolo del sistema"
+            },
+            {
+                "guid": "{e0a5f61e-70d9-5ab2-88da-83db3a641de1}",
+                "hidden": false,
+                "name": "AzureLinux-4",
+                "source": "Microsoft.WSL"
+            },
+            {
+                "guid": "{c12e3fbf-27e1-584e-b647-5d03ed54b673}",
+                "hidden": false,
+                "name": "archlinux",
+                "source": "Microsoft.WSL"
             }
         ]
     },
