@@ -10,17 +10,17 @@ TILIX_BACKUP="$REPO_PATH/tilix/tilix_backup.conf"
 
 # Clone and update
 if [ ! -d "$REPO_PATH/.git" ]; then
-    echo "⏳ Cloning repository..."
+    echo -e "\e[0;36m⏳ Cloning repository...\e[0m"
     git clone "$REPO_URL" "$REPO_PATH"
 else
-    echo "🔄 Actualizando repositorio..."
+    echo -e "\e[0;36m🔄 Updating repo...\e[0m"
     cd "$REPO_PATH" || exit
     git checkout "$BRANCH"
     git pull origin "$BRANCH"
 fi
 
 # Backup Tilix configuration
-echo -e "\e[0;36m💾 Saving Tilix configuration...\e[0m\n"
+echo -e "\n\e[0;36m💾 Saving Tilix configuration...\e[0m"
 if command -v dconf > /dev/null; then
     # Save the config and check that the command worked
     if dconf dump /com/gexperts/Tilix/ > "$TILIX_BACKUP"; then
@@ -53,7 +53,7 @@ if [ -n "$(git status --porcelain)" ]; then
         echo ""
         echo -e "\e[0;32m✅ Dotfiles synced and pushed to GitHub"
     else
-        echo -e "\e[1;33m⏸️ Copied to the repo but not pushed. Run the script again to push.'\e[0m"
+        echo -e "\n\e[1;33m⏸️ Copied to the repo but not pushed. Run the script again to push.'\e[0m"
     fi
 else
     echo ""
