@@ -20,7 +20,7 @@ else
 fi
 
 # Backup Tilix configuration
-echo -e "\e[0;36m💾 Saving Tilix configuration...\e[0m"
+echo -e "\e[0;36m💾 Saving Tilix configuration...\e[0m\n"
 if command -v dconf > /dev/null; then
     # Save the config and check that the command worked
     if dconf dump /com/gexperts/Tilix/ > "$TILIX_BACKUP"; then
@@ -56,5 +56,6 @@ if [ -n "$(git status --porcelain)" ]; then
         echo -e "\e[1;33m⏸️ Copied to the repo but not pushed. Run the script again to push.'\e[0m"
     fi
 else
-    echo "\e[0;32m✅ No new changes"
+    echo ""
+    echo "\e[0;32m✅ No new changes\e[0m"
 fi
