@@ -53,7 +53,7 @@ echo "Detected distribution: $DISTRO_ID"
 if [ "$DISTRO_ID" = "arch" ] || [[ " $DISTRO_LIKE " == *" arch "* ]]; then
     echo "Installing packages with pacman..."
     sudo pacman -S --needed --noconfirm git curl zsh zsh-syntax-highlighting \
-        zsh-autosuggestions bat lsd fzf xclip unzip fontconfig awk
+        zsh-autosuggestions bat lsd fzf xclip unzip fontconfig
 
     # Arch installs the plugins under /usr/share/zsh/plugins
     SYNTAX_SRC="/usr/share/zsh/plugins/zsh-syntax-highlighting"
@@ -62,7 +62,7 @@ if [ "$DISTRO_ID" = "arch" ] || [[ " $DISTRO_LIKE " == *" arch "* ]]; then
 elif [ "$DISTRO_ID" = "fedora" ] || [[ " $DISTRO_LIKE " == *" fedora "* ]]; then
     echo "Installing packages with dnf..."
     sudo dnf install -y git curl zsh zsh-syntax-highlighting \
-        zsh-autosuggestions bat lsd fzf xclip unzip fontconfig awk
+        zsh-autosuggestions bat lsd fzf xclip unzip fontconfig
 
     # Fedora installs the plugins directly under /usr/share
     SYNTAX_SRC="/usr/share/zsh-syntax-highlighting"
@@ -72,7 +72,7 @@ elif [ "$DISTRO_ID" = "ubuntu" ] || [ "$DISTRO_ID" = "debian" ] || [[ " $DISTRO_
     echo "Installing packages with apt..."
     sudo apt update
     sudo apt install -y git curl zsh zsh-syntax-highlighting \
-        zsh-autosuggestions bat lsd fzf xclip unzip fontconfig awk
+        zsh-autosuggestions bat lsd fzf xclip unzip fontconfig
 
     # Debian and Ubuntu install the plugins directly under /usr/share
     SYNTAX_SRC="/usr/share/zsh-syntax-highlighting"
