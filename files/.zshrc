@@ -362,8 +362,14 @@ function netinfo() {
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 source ~/powerlevel10k/powerlevel10k.zsh-theme
-if [ $TILIX_ID ] || [ $VTE_VERSION ]; then
+
+if [[ -n "$TILIX_ID" || -n "$VTE_VERSION" ]]; then
+    if [[ -r /etc/profile.d/vte.sh ]]; then
         source /etc/profile.d/vte.sh
+    elif [[ -r /etc/profile.d/vte-2.91.sh ]]; then
+        # Debian and Ubuntu use this file name
+        source /etc/profile.d/vte-2.91.sh
+    fi
 fi
 
 autoload -U +X bashcompinit && bashcompinit
