@@ -124,10 +124,11 @@ source ~/.zshrc
 git clone -b linux https://github.com/wilhen199/dotfiles.git ~/dotfiles
 ```
 
-**2️⃣ Enter the `dotfiles` folder and run `install.sh` as your normal user**
+**2️⃣ Enter the `dotfiles` folder, add execution permissions, and run `install.sh` as your normal user**
 
 ```sh
 cd ~/dotfiles
+chmod +x install.sh
 bash install.sh
 ```
 
