@@ -1,0 +1,12 @@
+# Backups created by install.ps1
+*.bak
+
+# Secrets / local-only files
+.env
+*.key
+*.pem
+*.pfx
+
+# Temp / logs
+*.log
+*.tmp
