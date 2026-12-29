@@ -12,10 +12,10 @@ BRANCH="linux"
 # Tilix backup
 TILIX_BACKUP="$REPO_PATH/tilix/tilix_backup.conf"
 
-info() { echo -e "\n\e[0;36m$1\e[0m"; }
-ok()   { echo -e "\e[0;32m✅ $1\e[0m"; }
-warn() { echo -e "\e[1;33m⚠️ $1\e[0m"; }
-die()  { echo -e "\e[0;31m❌ $1\e[0m" >&2; exit 1; }
+info() { echo -e "\n\e[0;36m$1\e[0m"; } # blue / cyan
+ok()   { echo -e "\n\e[0;32m✅ $1\e[0m"; } # green
+warn() { echo -e "\n\e[1;33m⚠️ $1\e[0m"; } # yellow
+die()  { echo -e "\n\e[0;31m❌ $1\e[0m" >&2; exit 1; } # red
 
 update_repo() {
     local current_branch
