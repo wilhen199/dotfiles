@@ -1,1 +1,26 @@
-.git
+# Desktop state no longer tracked: may contain personal file names, device
+# addresses or history. Tilix is backed up in tilix/tilix_backup.conf.
+files/.config/dconf/
+files/.config/xfce4/
+files/.config/xfconf/
+files/.config/Thunar/
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+.git-credentials
+.aws/
+.ssh/
+.gnupg/
+
+# Shell history
+.zsh_history
+.bash_history
+
+# Editor files
+*.swp
+*~

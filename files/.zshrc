@@ -1,15 +1,7 @@
-# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
-# Initialization code that may require console input (password prompts, [y/n]
-# confirmations, etc.) must go above this block; everything else may go below.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
-fi
-
-# If you come from bash you might have to change your $PATH.
-export PATH=$HOME/bin:/usr/local/bin:$PATH
-export PATH=$HOME:/usr/local/bin:$PATH
-export PATH=/bin:/usr/bin:/usr/local/bin:${PATH}
-export PATH=$HOME/dotfiles:$PATH
+# PATH: personal commands first. -U removes duplicate entries.
+typeset -U path PATH
+path=("$HOME/.local/bin" "$HOME/bin" "$HOME/dotfiles" /usr/local/bin $path)
+export PATH
 
 # Path to your oh-my-zsh installation.
 ZSH_DISABLE_COMPFIX="true"
@@ -87,16 +79,10 @@ plugins=(git web-search sudo copyfile)
 source $ZSH/oh-my-zsh.sh
 
 # PLUGINS
-# sudo pacman -S zsh-syntax-highlighting
-source /usr/share/zsh-plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-# sudo pacman -S zsh-syntax-autosuggestions
-source /usr/share/zsh-plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
-# curl -sL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/plugins/sudo/sudo.plugin.zsh -o /usr/share/zsh-plugins/zsh-sudo/sudo.plugin.zsh
-#source /usr/share/zsh-plugins/zsh-sudo/sudo.plugin.zsh
-# curl -sL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/refs/heads/master/plugins/copypath/copypath.plugin.zsh -o /usr/share/zsh-plugins/zsh-copydir/copydir.plugin.zsh
-#source /usr/share/zsh-plugins/zsh-copydir/copydir.plugin.zsh
-# curl -sL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/refs/heads/master/plugins/copyfile/copyfile.plugin.zsh -o /usr/share/zsh-plugins/zsh-copyfile/copyfile.plugin.zsh
-#source /usr/share/zsh-plugins/zsh-copyfile/copyfile.plugin.zsh
+# zsh-syntax-highlighting is loaded at the end of this file, as it requires.
+if [[ -r /usr/share/zsh-plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
+    source /usr/share/zsh-plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+fi
 
 # Azure CLI completation
 #source /opt/azure-cli/az.completion
@@ -195,7 +181,9 @@ alias ggcheck="git checkout"
 alias ggfetch="git fetch"
 alias ggpush="git push"
 alias ggpull="git pull"
-alias ctlup="$HOME/update_controller.sh"
+if [[ -x "$HOME/update_controller.sh" ]]; then
+    alias ctlup="$HOME/update_controller.sh"
+fi
 
 # COLORS
 typeset -A ZSH_HIGHLIGHT_STYLES
@@ -224,14 +212,24 @@ ZSH_HIGHLIGHT_STYLES[path]='fg=blue'
     # Aquí puedes manejar la lógica cuando no hay error
 ##fi
 
-function rmk(){
-	scrub -p dod $1
-	shred -zun 10 -v $1
+# Overwrite and delete files. Not reliable on SSDs or copy-on-write
+# filesystems such as Btrfs: use disk encryption for sensitive data.
+function rmk() {
+    if (( $# == 0 )); then
+        echo "Usage: rmk <file>..." >&2
+        return 1
+    fi
+    shred -zun 10 -v -- "$@"
 }
 
-function cd {
-  builtin cd "$@" && ls
+# List the directory after changing to it, except in subshells such as $(cd x && pwd)
+function _ls_after_cd() {
+    if [[ -o interactive ]] && (( ZSH_SUBSHELL == 0 )); then
+        ls
+    fi
 }
+autoload -Uz add-zsh-hook
+add-zsh-hook chpwd _ls_after_cd
 
 # Set 'man' colors
 function man() {
@@ -374,11 +372,17 @@ if [[ -n "$TILIX_ID" || -n "$VTE_VERSION" ]]; then
 fi
 
 autoload -U +X bashcompinit && bashcompinit
-complete -o nospace -C /usr/bin/terraform terraform
-#complete -C '/usr/local/bin/aws_completer' aws
-complete -C '/bin/aws_completer' aws
+if (( $+commands[terraform] )); then
+    complete -o nospace -C "$commands[terraform]" terraform
+fi
+if (( $+commands[aws_completer] )); then
+    complete -C "$commands[aws_completer]" aws
+fi
 
+# Instant prompt is disabled on purpose (overrides the value in ~/.p10k.zsh)
 typeset -g POWERLEVEL9K_INSTANT_PROMPT=off
 
-
-export PATH="$HOME/.local/bin:$PATH"
+# Keep this last: it must load after everything that defines key bindings or widgets
+if [[ -r /usr/share/zsh-plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+    source /usr/share/zsh-plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+fi

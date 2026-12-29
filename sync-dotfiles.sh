@@ -1,4 +1,8 @@
-#!/bin/zsh
+#!/usr/bin/env zsh
+#
+# Back up the Tilix settings and sync this repository with GitHub.
+# Only files already tracked by git are committed. To add a new file,
+# review it and run "git add <file>" yourself first.
 
 # Configuration
 REPO_URL="https://github.com/wilhen199/dotfiles.git"
@@ -8,62 +12,116 @@ BRANCH="linux"
 # Tilix backup
 TILIX_BACKUP="$REPO_PATH/tilix/tilix_backup.conf"
 
-# Clone and update
-if [ ! -d "$REPO_PATH/.git" ]; then
-    echo -e "\n\e[0;36m⏳ Cloning repository...\e[0m"
-    git clone "$REPO_URL" "$REPO_PATH"
-else
-    echo -e "\n\e[0;36m🔄 Updating repo...\e[0m"
-    cd "$REPO_PATH" || exit
-    git checkout "$BRANCH"
-    git pull origin "$BRANCH"
-fi
+info() { echo -e "\n\e[0;36m$1\e[0m"; }
+ok()   { echo -e "\e[0;32m✅ $1\e[0m"; }
+warn() { echo -e "\e[1;33m⚠️ $1\e[0m"; }
+die()  { echo -e "\e[0;31m❌ $1\e[0m" >&2; exit 1; }
 
-# Backup Tilix configuration
-echo -e "\n\e[0;36m💾 Saving Tilix configuration...\e[0m"
-if command -v dconf > /dev/null; then
-    # Dump to a temporary file first, so the backup is not touched yet
-    TILIX_TEMP=$(mktemp)
+update_repo() {
+    local current_branch
 
-    if dconf dump /com/gexperts/Tilix/ > "$TILIX_TEMP"; then
-        # -s is true only if the file is not empty
-        if [ -s "$TILIX_TEMP" ]; then
-            cp "$TILIX_TEMP" "$TILIX_BACKUP"
-            echo -e "\e[0;32m✅ Saved Tilix configuration in $TILIX_BACKUP\e[0m"
-        else
-            echo -e "\e[1;33m⚠️ Tilix configuration is empty. Keeping the previous backup.\e[0m"
-        fi
-    else
-        echo -e "\e[31m❌ Error: could not save the Tilix configuration\e[0m"
+    if [ ! -d "$REPO_PATH/.git" ]; then
+        info "⏳ Cloning repository..."
+        git clone -b "$BRANCH" "$REPO_URL" "$REPO_PATH" || die "Could not clone the repository."
+        cd "$REPO_PATH" || die "Cannot enter $REPO_PATH."
+        return
     fi
 
-    rm -f "$TILIX_TEMP"
-else
-    echo -e "\e[1;33m⚠️ dconf is not installed. Skipping Tilix backup.\e[0m"
-fi
+    cd "$REPO_PATH" || die "Cannot enter $REPO_PATH."
 
-# Push changes
-cd "$REPO_PATH" || exit
-if [ -n "$(git status --porcelain)" ]; then
-    echo ""
-    echo -e "\e[0;36mChanges detected:\e[0m"
-    git status --short
-    git diff --stat
+    # Do not carry work in progress from another branch into this one
+    current_branch=$(git branch --show-current)
+    if [ "$current_branch" != "$BRANCH" ]; then
+        die "You are on branch '$current_branch'. Switch to '$BRANCH' before syncing."
+    fi
+
+    info "🔄 Updating repo..."
+    git pull --ff-only origin "$BRANCH" || die "Could not update the repository. Nothing was committed or pushed."
+}
+
+backup_tilix() {
+    local tilix_temp
+
+    info "💾 Saving Tilix configuration..."
+    if ! command -v dconf > /dev/null; then
+        warn "dconf is not installed. Skipping Tilix backup."
+        return
+    fi
+
+    # Dump to a temporary file first, so a failure does not touch the backup
+    tilix_temp=$(mktemp) || die "Could not create a temporary file."
+    if ! dconf dump /com/gexperts/Tilix/ > "$tilix_temp"; then
+        warn "Could not read the Tilix configuration. Keeping the previous backup."
+    elif [ ! -s "$tilix_temp" ]; then
+        warn "Tilix configuration is empty. Keeping the previous backup."
+    elif cp "$tilix_temp" "$TILIX_BACKUP"; then
+        ok "Saved Tilix configuration in $TILIX_BACKUP"
+    else
+        warn "Could not write $TILIX_BACKUP."
+    fi
+    rm -f "$tilix_temp"
+}
+
+commit_and_push() {
+    local answer untracked unpushed
+
+    untracked=$(git ls-files --others --exclude-standard)
+    if [ -n "$untracked" ]; then
+        echo ""
+        warn "New files that will NOT be included (use git add to include them):"
+        echo "$untracked"
+    fi
+
+    unpushed=$(git rev-list --count "origin/$BRANCH..HEAD") || die "Could not compare with origin/$BRANCH."
+
+    if git diff --quiet HEAD -- && [ "$unpushed" -eq 0 ]; then
+        echo ""
+        ok "No changes to sync"
+        return
+    fi
+
+    info "Changes detected:"
+    git --no-pager diff --stat HEAD --
+    if [ "$unpushed" -gt 0 ]; then
+        echo "Commits not pushed yet: $unpushed"
+    fi
 
     printf "Push these changes to GitHub? (y/n) "
-    read -r ANSWER
+    read -r answer
+    case "$answer" in
+        [yYsS]) ;;
+        *)
+            warn "Nothing was committed or pushed. Run the script again when you are ready."
+            return
+            ;;
+    esac
 
-    ANSWER=$(echo "$ANSWER" | tr '[:upper:]' '[:lower:]')
-    if [ "$ANSWER" = "y" ] || [ "$ANSWER" = "s" ]; then
-        echo -e "\n\e[0;36m🔄 Uploading change to  GitHub...\e[0m"
-        git add .
-        git commit -m "🔄 Automatic sync $(date +'%Y-%m-%d %H:%M')"
-        git push origin "$BRANCH"
-        echo -e "\n\e[0;32m✅ Dotfiles synced and pushed to GitHub"
-    else
-        echo -e "\n\e[1;33m⏸️ Copied to the repo but not pushed. Run the script again to push.'\e[0m"
+    if ! git diff --quiet HEAD --; then
+        git add -u || die "Could not stage the changes."
+
+        if command -v gitleaks > /dev/null; then
+            info "🔎 Looking for secrets..."
+            gitleaks git --pre-commit --staged --redact \
+                || die "gitleaks found secrets or failed. Nothing was committed; the changes are staged."
+        else
+            warn "gitleaks is not installed. Skipping the secret scan."
+        fi
+
+        git commit -m "🔄 Automatic sync $(date +'%Y-%m-%d %H:%M')" || die "Commit failed. Nothing was pushed."
     fi
-else
-    echo ""
-    echo -e "\e[0;32m✅ No new changes\e[0m"
-fi
+
+    info "🔄 Uploading changes to GitHub..."
+    git push origin "$BRANCH" || die "Push failed. The commit is saved locally; run the script again to retry."
+    ok "Dotfiles synced and pushed to GitHub"
+}
+
+# Everything runs from a function so that zsh reads the whole file before
+# "git pull" can replace it.
+main() {
+    update_repo
+    backup_tilix
+    commit_and_push
+}
+
+main "$@"
+exit
