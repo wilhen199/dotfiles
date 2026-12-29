@@ -195,7 +195,7 @@ alias ggcheck="git checkout"
 alias ggfetch="git fetch"
 alias ggpush="git push"
 alias ggpull="git pull"
-
+alias cltup="$HOME/update_controller.sh"
 # COLORS
 typeset -A ZSH_HIGHLIGHT_STYLES
 ZSH_HIGHLIGHT_STYLES[suffix-alias]='fg=magenta'

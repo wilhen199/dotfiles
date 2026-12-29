@@ -10,10 +10,10 @@ TILIX_BACKUP="$REPO_PATH/tilix/tilix_backup.conf"
 
 # Clone and update
 if [ ! -d "$REPO_PATH/.git" ]; then
-    echo -e "\e[0;36m⏳ Cloning repository...\e[0m"
+    echo -e "\n\e[0;36m⏳ Cloning repository...\e[0m"
     git clone "$REPO_URL" "$REPO_PATH"
 else
-    echo -e "\e[0;36m🔄 Updating repo...\e[0m"
+    echo -e "\n\e[0;36m🔄 Updating repo...\e[0m"
     cd "$REPO_PATH" || exit
     git checkout "$BRANCH"
     git pull origin "$BRANCH"
@@ -65,5 +65,5 @@ if [ -n "$(git status --porcelain)" ]; then
     fi
 else
     echo ""
-    echo "\e[0;32m✅ No new changes\e[0m"
+    echo -e "\e[0;32m✅ No new changes\e[0m"
 fi
