@@ -181,8 +181,8 @@ alias ggcheck="git checkout"
 alias ggfetch="git fetch"
 alias ggpush="git push"
 alias ggpull="git pull"
-if [[ -x "$HOME/cltup.sh" ]]; then
-    alias ctlup="$HOME/cltup.sh"
+if [[ -x "$HOME/update_ctl.sh" ]]; then
+    alias ctlup="$HOME/update_ctl.sh"
 fi
 
 # COLORS
