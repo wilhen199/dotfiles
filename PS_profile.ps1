@@ -11,9 +11,14 @@ else {
 
 oh-my-posh init pwsh --config "$themesDir\WF.omp.json" | Invoke-Expression
 
-# Lazy load
-function Initialize-TerminalIcons {
-    Import-Module Terminal-Icons
+# Lazy load: Terminal-Icons and PSFzf are loaded once, right after the first prompt
+# appears (the shell is usable immediately instead of waiting for them).
+# Until then Tab / Ctrl+R / Ctrl+T behave as default; after that, they use fzf.
+$null = Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -MaxTriggerCount 1 -Action {
+    Import-Module Terminal-Icons -Global -ErrorAction SilentlyContinue
+    Import-Module PSFzf -Global
+    Set-PSReadLineKeyHandler -Key Tab -ScriptBlock { Invoke-FzfTabCompletion }
+    Set-PsFzfOption -TabExpansion -PSReadlineChordProvider 'Ctrl+t' -PSReadlineChordReverseHistory 'Ctrl+r'
 }
 
 # History
@@ -145,18 +150,20 @@ function tfi { terraform init $args }
 function tfw { terraform workspace $args }
 
 # Terraform Completer
-Register-ArgumentCompleter -Native -CommandName terraform, tf -ScriptBlock {
-    param($commandName, $wordToComplete, $cursorPosition)
-    $env:COMP_LINE = $wordToComplete
-    if ($env:COMP_LINE.Length -lt $cursorPosition) {
-        $env:COMP_LINE = $env:COMP_LINE + " "
+if (Get-Command terraform -ErrorAction SilentlyContinue) {
+    Register-ArgumentCompleter -Native -CommandName terraform, tf -ScriptBlock {
+        param($commandName, $wordToComplete, $cursorPosition)
+        $env:COMP_LINE = $wordToComplete
+        if ($env:COMP_LINE.Length -lt $cursorPosition) {
+            $env:COMP_LINE = $env:COMP_LINE + " "
+        }
+        $env:COMP_POINT = $cursorPosition
+        terraform -autocomplete | ForEach-Object {
+            [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)
+        }
+        Remove-Item Env:\COMP_LINE
+        Remove-Item Env:\COMP_POINT
     }
-    $env:COMP_POINT = $cursorPosition
-    terraform -autocomplete | ForEach-Object {
-        [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)
-    }
-    Remove-Item Env:\COMP_LINE
-    Remove-Item Env:\COMP_POINT
 }
 
 # LS (lsd) alias (installed from https://github.com/lsd-rs/lsd)
@@ -167,10 +174,12 @@ function lls { lsd -lh --group-dirs=first --sort=time }
 function la { lsd -a --group-dirs=first }
 function lla { lsd -lha --group-dirs=first }
 
-# Permanent FZF configuration
-Import-Module PSFzf
-Set-PSReadLineKeyHandler -Key Tab -ScriptBlock { Invoke-FzfTabCompletion }
-Set-PsFzfOption -TabExpansion -PSReadlineChordProvider 'Ctrl+t' -PSReadlineChordReverseHistory 'Ctrl+r'
+# PSReadLine: zsh-autosuggestions style
+# Gray suggestion from history while typing (Right arrow accepts it);
+# Up/Down only walk the history entries that start with what you already typed.
+Set-PSReadLineOption -PredictionSource History -PredictionViewStyle InlineView
+Set-PSReadLineKeyHandler -Key UpArrow -Function HistorySearchBackward
+Set-PSReadLineKeyHandler -Key DownArrow -Function HistorySearchForward
 
 # Git 
 function gst { git status }
@@ -183,22 +192,24 @@ function ggfetch { git fetch }
 function ggpush { git push }
 function ggpull { git pull }
 function ggbranches { git branch -a }
-function gdelbranc { git branch -d @args }
+function gdelbranch { git branch -d @args }
 function gpush { git push @args }
 
 # AWS Completer
-Register-ArgumentCompleter -Native -CommandName aws -ScriptBlock {
-    param($commandName, $wordToComplete, $cursorPosition)
-    $env:COMP_LINE = $wordToComplete
-    if ($env:COMP_LINE.Length -lt $cursorPosition) {
-        $env:COMP_LINE = $env:COMP_LINE + " "
+if (Get-Command aws -ErrorAction SilentlyContinue) {
+    Register-ArgumentCompleter -Native -CommandName aws -ScriptBlock {
+        param($commandName, $wordToComplete, $cursorPosition)
+        $env:COMP_LINE = $wordToComplete
+        if ($env:COMP_LINE.Length -lt $cursorPosition) {
+            $env:COMP_LINE = $env:COMP_LINE + " "
+        }
+        $env:COMP_POINT = $cursorPosition
+        aws_completer.exe | ForEach-Object {
+            [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)
+        }
+        Remove-Item Env:\COMP_LINE
+        Remove-Item Env:\COMP_POINT
     }
-    $env:COMP_POINT = $cursorPosition
-    aws_completer.exe | ForEach-Object {
-        [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)
-    }
-    Remove-Item Env:\COMP_LINE     
-    Remove-Item Env:\COMP_POINT  
 }
 
 # DO NOT MODIFY -- coreutils -- 60b36fc6-2d59-49df-be51-28dd2f4c3c9a
@@ -402,3 +413,7 @@ function PSConsoleHostReadLine {
 }
 # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 # DO NOT MODIFY -- coreutils -- 60b36fc6-2d59-49df-be51-28dd2f4c3c9a
+
+# Let the lsd functions (ls, la) win: stop the coreutils hook from rewriting them.
+# Kept outside the coreutils block so a coreutils update doesn't remove it.
+foreach ($name in 'ls', 'la') { [void]$script:__COREUTILS__.Remove($name) }

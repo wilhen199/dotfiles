@@ -81,7 +81,7 @@
             {
                 "guid": "{4b22497e-1e60-571f-afa8-51c34241615a}",
                 "hidden": false,
-                "icon": "C:\\Users\\wilhen\\AppData\\Local\\wsl\\{46ff0c7a-c2e5-4a44-ae9d-946b09486e5c}\\shortcut.ico",
+                "icon": "%USERPROFILE%\\dotfiles\\ico\\fedora.ico",
                 "name": "FedoraLinux-44",
                 "source": "Microsoft.WSL",
                 "suppressApplicationTitle": true,
@@ -91,7 +91,7 @@
                 "colorScheme": "Campbell",
                 "guid": "{d92d98a1-dc45-5581-a1b4-23a96adf76cc}",
                 "hidden": false,
-                "icon": "C:\\Users\\wilhen\\AppData\\Local\\wsl\\{a2e545ea-db9b-4d7b-b50b-2c4b3e6ed278}\\shortcut.ico",
+                "icon": "%USERPROFILE%\\dotfiles\\ico\\ubuntu.ico",
                 "name": "Ubuntu",
                 "source": "Microsoft.WSL",
                 "tabColor": null,

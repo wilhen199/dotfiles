@@ -54,8 +54,8 @@ Update-SessionEnvironment
 # 7. Prepare the themes folder and the POSH_THEMES_PATH variable
 $themesDir = "$env:LOCALAPPDATA\Programs\oh-my-posh\themes"
 
-if (-not (Test-Path $themesDir)) {
-    Write-Host "`n=== Downloading Oh My Posh themes... ===" -ForegroundColor Cyan
+if (-not (Test-Path "$themesDir\jandedobbeleer.omp.json")) {
+    Write-Host "`n=== Downloading Oh My Posh themes (all of them)... ===" -ForegroundColor Cyan
     New-Item -ItemType Directory -Path $themesDir -Force | Out-Null
     $themesZip = "$env:TEMP\oh-my-posh-themes.zip"
     Invoke-WebRequest -Uri "https://github.com/JanDeDobbeleer/oh-my-posh/releases/latest/download/themes.zip" -OutFile $themesZip
@@ -78,7 +78,7 @@ Write-Host "`n=== Installing Hack Nerd Font... ===" -ForegroundColor Cyan
 $pathZip = "$env:TEMP\Hack.zip"
 $folderExtr = "$env:TEMP\FontExtract_$([guid]::NewGuid())"
 
-$fontUrl = "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/Hack.zip"
+$fontUrl = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Hack.zip"
 Invoke-WebRequest -Uri $fontUrl -OutFile $pathZip
 Expand-Archive -Path $pathZip -DestinationPath $folderExtr -Force
 
@@ -90,9 +90,11 @@ Get-ChildItem -Path $folderExtr -Filter "*.ttf" | ForEach-Object {
     Write-Host "Installed font: $($_.Name)" -ForegroundColor Green
 }
 
-# 10. Copy dotfiles from the repo to this machine
-Write-Host "`n=== Setting up dotfiles... ===" -ForegroundColor Cyan
+# 10. Link dotfiles: the files on this machine become symlinks to the repo
+#     (edit either one, it is the same file; sync-dotfiles.ps1 only has to commit/push)
+Write-Host "`n=== Linking dotfiles... ===" -ForegroundColor Cyan
 
+# File in the repo (key) -> local location of the link (value)
 $dotfiles = @{
     "PS_profile.ps1"   = $PROFILE
     "WT_settings.json" = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
@@ -100,20 +102,35 @@ $dotfiles = @{
 }
 
 foreach ($source in $dotfiles.Keys) {
-    $target = $dotfiles[$source]
+    $link = $dotfiles[$source]
     $repoFile = Join-Path $dotfilesPath $source
 
-    if (Test-Path $repoFile) {
-        $targetDir = Split-Path $target
-        if (-not (Test-Path $targetDir)) {
-            New-Item -ItemType Directory -Path $targetDir -Force | Out-Null
-        }
-        Copy-Item -Path $repoFile -Destination $target -Force
-        Write-Host "✅ Setup: $repoFile → $target" -ForegroundColor Green
-    }
-    else {
+    if (-not (Test-Path $repoFile)) {
         Write-Host "⚠️ Warning: Not found $repoFile" -ForegroundColor Yellow
+        continue
     }
+
+    $linkDir = Split-Path $link
+    if (-not (Test-Path $linkDir)) {
+        New-Item -ItemType Directory -Path $linkDir -Force | Out-Null
+    }
+
+    $existing = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue
+    if ($existing) {
+        # Already linked to the repo file: nothing to do
+        if ($existing.LinkType -eq 'SymbolicLink' -and $existing.Target -contains $repoFile) {
+            Write-Host "✅ Already linked: $link" -ForegroundColor Green
+            continue
+        }
+        # A real file (or a link to somewhere else): move it aside, never delete it
+        $backup = "$link.bak"
+        if (Test-Path $backup) { $backup = "$link.$(Get-Date -Format 'yyyyMMddHHmmss').bak" }
+        Move-Item -LiteralPath $link -Destination $backup -Force
+        Write-Host "💾 Backup: $backup" -ForegroundColor DarkGray
+    }
+
+    New-Item -ItemType SymbolicLink -Path $link -Target $repoFile | Out-Null
+    Write-Host "🔗 Linked: $link → $repoFile" -ForegroundColor Green
 }
 
 # 11. Install Coreutils, bat, lsd, fzf

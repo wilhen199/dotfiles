@@ -1,51 +1,17 @@
 ############################################################################################
-#    SYNC: Copies dotfiles FROM this local machine to the repo, then commits and pushes.
-#    Run this after you change a config file locally and want to save that change to GitHub.
+#    SYNC: Commits and pushes the changes made in the dotfiles repo.
+#    The local config files are symlinks to the repo (see install.ps1), so there is
+#    nothing to copy: editing the profile, Windows Terminal settings, etc. already
+#    edits the repo. Run this to save those changes to GitHub.
 ############################################################################################
 
 # Configuration
-$repoURL = "https://github.com/wilhen199/dotfiles.git"
 $repoPath = "$env:USERPROFILE\dotfiles"
 $branch = "windows"
 
-# Find the Oh My Posh themes folder
-if ($env:POSH_THEMES_PATH) {
-    $themesDir = $env:POSH_THEMES_PATH
-}
-else {
-    $themesDir = "$env:LOCALAPPDATA\Programs\oh-my-posh\themes"
-}
-
-# Local file (key) -> file name in the repo (value)
-$dotfiles = @{
-    $PROFILE                                                                                      = "PS_profile.ps1"
-    "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json" = "WT_settings.json"
-    (Join-Path $themesDir "WF.omp.json")                                                          = "WF.omp.json"
-}
-
-# Clone or update the repo
-if (-Not (Test-Path $repoPath)) {
-    Write-Host "⏳ Cloning repository..." -ForegroundColor Cyan
-    git clone $repoURL $repoPath
-}
-Write-Host "🔄 Updating repo..." -ForegroundColor Cyan
 Set-Location $repoPath
+Write-Host "git checkout windows" -ForegroundColor Cyan
 git checkout $branch
-git pull origin $branch
-Write-Host ""
-
-# Copy files into repo
-foreach ($source in $dotfiles.Keys) {
-    $target = $dotfiles[$source]
-    $repoFile = Join-Path $repoPath $target
-    if (Test-Path $source) {
-        Copy-Item -Path $source -Destination $repoFile -Force
-        Write-Host "✅ Copied: $source → $repoFile"
-    }
-    else {
-        Write-Host "⚠️ Warning: $source not found" -ForegroundColor Yellow
-    }
-}
 
 # Push changes
 $changes = git status --porcelain
@@ -57,13 +23,15 @@ if ($changes) {
     $answer = Read-Host "`nPush these changes to GitHub? (y/n)"
     if ($answer.Trim().ToLower() -in @("s", "y")) {
         Write-Host "`n🔄 Uploading change to  GitHub..." -ForegroundColor Cyan
-        git add .
+        # Tracked files + the ico folder, never "git add ."
+        git add -u
+        git add ico
         git commit -m "🔄 Automatic sync $(Get-Date -Format 'yyyy-MM-dd HH:mm')"
         git push origin $branch
         Write-Host "`n✅ Dotfiles synced and pushed to GitHub" -ForegroundColor Green
     }
     else {
-        Write-Host "`n⏸️ Copied to the repo but not pushed. Run the script again to push." -ForegroundColor Yellow
+        Write-Host "`n⏸️ Not pushed. Run the script again to push." -ForegroundColor Yellow
     }
 }
 else {
