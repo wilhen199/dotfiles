@@ -1,6 +1,6 @@
 # ============================================================
 # Prerequisite: PowerShell 7 must be installed.
-# Run this script with: pwsh -File .\setup.ps1
+# Run this script with: pwsh -File .\install.ps1
 # ============================================================
 
 # 1. Require PowerShell 7 (Core edition)

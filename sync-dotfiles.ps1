@@ -25,10 +25,10 @@ $dotfiles = @{
 
 # Clone or update the repo
 if (-Not (Test-Path $repoPath)) {
-    Write-Host = "⏳ Cloning repository..." -ForegroundColor Cyan
+    Write-Host "⏳ Cloning repository..." -ForegroundColor Cyan
     git clone $repoURL $repoPath
 }
-Write-Host = "🔄 Updating repo..." -ForegroundColor Cyan
+Write-Host "🔄 Updating repo..." -ForegroundColor Cyan
 Set-Location $repoPath
 git checkout $branch
 git pull origin $branch
