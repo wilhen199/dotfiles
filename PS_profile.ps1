@@ -166,7 +166,6 @@ function ll { lsd -lh --group-dirs=first }
 function lls { lsd -lh --group-dirs=first --sort=time }
 function la { lsd -a --group-dirs=first }
 function lla { lsd -lha --group-dirs=first }
-function df { df -h }
 
 # Permanent FZF configuration
 Import-Module PSFzf
