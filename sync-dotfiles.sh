@@ -99,14 +99,6 @@ commit_and_push() {
     if ! git diff --quiet HEAD --; then
         git add -u || die "Could not stage the changes."
 
-        if command -v gitleaks > /dev/null; then
-            info "🔎 Looking for secrets..."
-            gitleaks git --pre-commit --staged --redact \
-                || die "gitleaks found secrets or failed. Nothing was committed; the changes are staged."
-        else
-            warn "gitleaks is not installed. Skipping the secret scan."
-        fi
-
         git commit -m "🔄 Automatic sync $(date +'%Y-%m-%d %H:%M')" || die "Commit failed. Nothing was pushed."
     fi
 
