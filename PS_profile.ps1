@@ -167,6 +167,9 @@ if (Get-Command terraform -ErrorAction SilentlyContinue) {
 }
 
 # LS (lsd) alias (installed from https://github.com/lsd-rs/lsd)
+# PowerShell has a built-in alias ls -> Get-ChildItem, and aliases win over functions:
+# remove it so the ls function below (lsd) is the one that runs.
+Remove-Item Alias:ls -Force -ErrorAction SilentlyContinue
 function l { lsd --group-dirs=first }
 function ls { lsd --group-dirs=first --sort=time }
 function ll { lsd -lh --group-dirs=first }

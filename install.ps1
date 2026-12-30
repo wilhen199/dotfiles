@@ -115,6 +115,7 @@ foreach ($source in $dotfiles.Keys) {
         New-Item -ItemType Directory -Path $linkDir -Force | Out-Null
     }
 
+    $backup = $null
     $existing = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue
     if ($existing) {
         # Already linked to the repo file: nothing to do
@@ -129,8 +130,18 @@ foreach ($source in $dotfiles.Keys) {
         Write-Host "💾 Backup: $backup" -ForegroundColor DarkGray
     }
 
-    New-Item -ItemType SymbolicLink -Path $link -Target $repoFile | Out-Null
-    Write-Host "🔗 Linked: $link → $repoFile" -ForegroundColor Green
+    try {
+        New-Item -ItemType SymbolicLink -Path $link -Target $repoFile -ErrorAction Stop | Out-Null
+        Write-Host "🔗 Linked: $link → $repoFile" -ForegroundColor Green
+    }
+    catch {
+        Write-Host "❌ Could not link $link : $($_.Exception.Message)" -ForegroundColor Red
+        # Put the original file back so nothing is left without a config
+        if ($backup -and (Test-Path -LiteralPath $backup)) {
+            Move-Item -LiteralPath $backup -Destination $link -Force
+            Write-Host "↩️ Restored original: $link" -ForegroundColor Yellow
+        }
+    }
 }
 
 # 11. Install Coreutils, bat, lsd, fzf
