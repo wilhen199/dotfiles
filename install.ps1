@@ -170,6 +170,14 @@ foreach ($source in $dotfiles.Keys) {
     }
 }
 
+# 10b. Icons of the Windows Terminal profiles (Fedora, Ubuntu).
+#      The PowerToys command palette only understands a full absolute path, so they are copied
+#      to C:\ProgramData, a path that is the same for every user (no user name in it).
+$iconsDir = "$env:ProgramData\dotfiles\ico"
+New-Item -ItemType Directory -Path $iconsDir -Force | Out-Null
+Copy-Item -Path "$dotfilesPath\ico\*.ico" -Destination $iconsDir -Force
+Write-Host "🖼️ Icons copied to $iconsDir" -ForegroundColor Green
+
 # 11. Install Coreutils, bat, lsd, fzf
 Write-Host "`n=== Installing Coreutils... ===" -ForegroundColor Cyan
 winget install Microsoft.Coreutils --accept-package-agreements --accept-source-agreements

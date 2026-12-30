@@ -81,7 +81,7 @@
             {
                 "guid": "{4b22497e-1e60-571f-afa8-51c34241615a}",
                 "hidden": false,
-                "icon": "%USERPROFILE%\\dotfiles\\ico\\fedora.ico",
+                "icon": "C:\\ProgramData\\dotfiles\\ico\\fedora.ico",
                 "name": "FedoraLinux-44",
                 "source": "Microsoft.WSL",
                 "suppressApplicationTitle": true,
@@ -91,7 +91,7 @@
                 "colorScheme": "Campbell",
                 "guid": "{d92d98a1-dc45-5581-a1b4-23a96adf76cc}",
                 "hidden": false,
-                "icon": "%USERPROFILE%\\dotfiles\\ico\\ubuntu.ico",
+                "icon": "C:\\ProgramData\\dotfiles\\ico\\ubuntu.ico",
                 "name": "Ubuntu",
                 "source": "Microsoft.WSL",
                 "tabColor": null,
