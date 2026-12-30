@@ -183,6 +183,11 @@ winget install -e --id lsd-rs.lsd --scope machine --accept-package-agreements --
 Write-Host "`n=== Installing fzf... ===" -ForegroundColor Cyan
 winget install -e --id junegunn.fzf --scope machine --accept-package-agreements --accept-source-agreements
 
+# winget leaves the machine-scope portable packages unreadable for non-elevated sessions:
+# give the Users group read/execute (S-1-5-32-545) so bat, lsd and fzf run without admin.
+Write-Host "`n=== Fixing permissions of machine-scope packages... ===" -ForegroundColor Cyan
+icacls "$env:ProgramFiles\WinGet\Packages" /grant "*S-1-5-32-545:(OI)(CI)RX" /T /C /Q | Out-Null
+
 # 12. Install PowerShell modules (PSFzf, Terminal-Icons)
 Write-Host "`n=== Installing PowerShell modules... ===" -ForegroundColor Cyan
 
