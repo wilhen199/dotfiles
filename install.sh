@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Bootstrap script for the Linux dotfiles.
-# Installs: zsh, Oh My Zsh, Powerlevel10k, Zsh plugins, Hack Nerd Font,
+# Installs: zsh, Oh My Zsh, Powerlevel10k, Zsh plugins, Hack and Agave Nerd Fonts,
 # and links the .zshrc and .p10k.zsh files from the repository.
 # Also configures the root user to use the same Zsh setup.
 # Supported distributions: Arch Linux, Fedora, Debian and Ubuntu.
@@ -16,12 +16,9 @@ REPO_BRANCH="linux"
 # Directory where the .zshrc expects the Zsh plugins to be
 PLUGIN_DIR="/usr/share/zsh-plugins"
 
-# Directory where the font files will be installed
-FONT_DIR="$HOME/.local/share/fonts/HackNerdFont"
-
-# Hack Nerd Font: latest release, and number of .ttf files it contains
-FONT_URL="https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Hack.tar.xz"
-FONTS_EXPECTED=12
+# Nerd Fonts: install folder and download page (always the latest release)
+FONTS_DIR="$HOME/.local/share/fonts"
+FONTS_URL="https://github.com/ryanoasis/nerd-fonts/releases/latest/download"
 
 info() { echo -e "\n\e[0;36m🔄 $1\e[0m"; } # blue / cyan
 ok()   { echo -e "\n\e[0;32m✅ $1\e[0m"; } # green
@@ -146,29 +143,41 @@ else
     git -C "$REPO_PATH" pull --ff-only origin "$REPO_BRANCH"
 fi
 
-# 9. Install Hack Nerd Font for the current user (skipped if all its files are already there)
+# 9. Install the Nerd Fonts for the current user (skipped if all their files are already there)
 count_fonts() {
-    find "$HOME/.local/share/fonts" "$HOME/.fonts" /usr/share/fonts /usr/local/share/fonts \
-        -name "HackNerdFont*.ttf" -printf '%f\n' 2>/dev/null | sort -u | wc -l
+    find "$FONTS_DIR" "$HOME/.fonts" /usr/share/fonts /usr/local/share/fonts \
+        -name "$1NerdFont*.ttf" -printf '%f\n' 2>/dev/null | sort -u | wc -l
 }
 
-if [ "$(count_fonts)" -ge "$FONTS_EXPECTED" ]; then
-    ok "Hack Nerd Font is already installed, skipping."
-else
-    info "Installing Hack Nerd Font..."
-    FONT_TEMP=$(mktemp)
-    mkdir -p "$FONT_DIR"
+# Usage: install_font <name in the Nerd Fonts release> <number of .ttf files it contains>
+install_font() {
+    local name="$1"
+    local expected="$2"
+    local font_dir="$FONTS_DIR/${name}NerdFont"
+    local font_temp
+
+    if [ "$(count_fonts "$name")" -ge "$expected" ]; then
+        ok "$name Nerd Font is already installed, skipping."
+        return
+    fi
+
+    info "Installing $name Nerd Font..."
+    font_temp=$(mktemp)
+    mkdir -p "$font_dir"
 
     # A failed download only shows a warning, so the rest of the setup can finish
-    if curl -fL --progress-bar -o "$FONT_TEMP" "$FONT_URL" &&
-        tar -xJf "$FONT_TEMP" -C "$FONT_DIR" --wildcards '*.ttf'; then
-        fc-cache -f "$HOME/.local/share/fonts"
-        ok "Installed Hack Nerd Font ($(count_fonts) files)."
+    if curl -fL --progress-bar -o "$font_temp" "$FONTS_URL/$name.tar.xz" &&
+        tar -xJf "$font_temp" -C "$font_dir" --wildcards '*.ttf'; then
+        fc-cache -f "$FONTS_DIR"
+        ok "Installed $name Nerd Font ($(count_fonts "$name") files)."
     else
-        warn "Could not install Hack Nerd Font. Run install.sh again to retry."
+        warn "Could not install $name Nerd Font. Run install.sh again to retry."
     fi
-    rm -f "$FONT_TEMP"
-fi
+    rm -f "$font_temp"
+}
+
+install_font "Hack" 12   # terminal
+install_font "Agave" 6   # VS Code
 
 # 10. Link the configuration files (existing files are backed up)
 link_file "$REPO_PATH/files/.zshrc" "$HOME/.zshrc"

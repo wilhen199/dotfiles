@@ -79,12 +79,14 @@ RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubuserconte
 git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ~/powerlevel10k
 ```
 
-4️⃣ **Install the Hack Nerd Font** from the latest [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts/releases/latest) release:
+4️⃣ **Install the Hack (terminal) and Agave (VS Code) Nerd Fonts** from the latest [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts/releases/latest) release:
 
 ```sh
-mkdir -p ~/.local/share/fonts/HackNerdFont
-curl -fL -o /tmp/Hack.tar.xz https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Hack.tar.xz
-tar -xJf /tmp/Hack.tar.xz -C ~/.local/share/fonts/HackNerdFont
+for font in Hack Agave; do
+  mkdir -p ~/.local/share/fonts/${font}NerdFont
+  curl -fL -o /tmp/$font.tar.xz https://github.com/ryanoasis/nerd-fonts/releases/latest/download/$font.tar.xz
+  tar -xJf /tmp/$font.tar.xz -C ~/.local/share/fonts/${font}NerdFont
+done
 fc-cache -f ~/.local/share/fonts
 ```
 
@@ -138,7 +140,7 @@ Script will install:
 - Zsh, with Oh My Zsh and the plugins `sudo`, `copydir`, and `copyfile`
 - [Powerlevel10k](https://github.com/romkatv/powerlevel10k)
 - `zsh-syntax-highlighting` and `zsh-autosuggestions`
-- Hack Nerd Font, downloaded from its latest release (skipped if it is already installed)
+- Hack and Agave Nerd Fonts, downloaded from their latest release (skipped if they are already installed)
 - `bat`, `lsd`, and `fzf` (with its key bindings and completion)
 - `xclip`, `tar`, `xz`, and `fontconfig`
 - Links for `.zshrc` and `.p10k.zsh`, backing up any existing files
@@ -162,7 +164,7 @@ Here is a preview of how the configuration should look after the restoration:
 ## 📢 Notes
 
 - **Terminal font:** select **Hack Nerd Font** in your terminal emulator (for example, Tilix). Otherwise the prompt icons will not display.
-- **WSL:** fonts installed inside WSL distribution are not visible to Windows Terminal. To use the font there, extract `Hack.zip` on Windows, install the `.ttf` files for all users, and select the font in the Windows Terminal settings.
+- **WSL:** fonts installed inside WSL distribution are not visible to Windows Terminal or VS Code, which run on Windows. To use them there, extract `Hack.zip` and `Agave.zip` on Windows, install the `.ttf` files for all users, and select the font in the settings of each application.
 - **Debian / Ubuntu:** `bat` is installed as `batcat`. The script creates a `bat` command in `/usr/local/bin`. Some older releases do not include `lsd` in their repositories. If that happens, install it from the [lsd releases page](https://github.com/lsd-rs/lsd/releases).
 - **Root:** the root configuration links point to your home directory. If you change your username or home path, update those links.
 - **Root cache files:** because root uses your Oh My Zsh folder, some cache files may end up owned by root. If you see permission errors, run `sudo chown -R $USER:$USER ~/.oh-my-zsh/cache`.
