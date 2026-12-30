@@ -59,6 +59,11 @@ sudo dnf install git curl
 git clone -b linux https://github.com/wilhen199/dotfiles.git ~/dotfiles
 ```
 
+```sh
+# Get the wallpapers from the main branch (~/dotfiles-main/wallpapers)
+git -C ~/dotfiles worktree add ../dotfiles-main main
+```
+
 2️⃣ **Install the packages** for your distribution:
 
 ```sh
@@ -175,6 +180,11 @@ Here is a preview of how the configuration should look after the restoration:
   ```sh
   cd ~/dotfiles
   git pull origin linux
+  ```
+
+  ```sh
+  # Get the wallpapers from the main branch (~/dotfiles-main/wallpapers)
+  git -C ~/dotfiles-main pull
   ```
 
 [⬆️ Back to index](#-index)
