@@ -135,6 +135,13 @@ source ~/.zshrc
 git clone -b linux https://github.com/wilhen199/dotfiles.git ~/dotfiles
 ```
 
+```sh
+# Wallpapers: only the wallpapers folder of the main branch (dotfiles-main\wallpapers)
+git -C dotfiles worktree add --no-checkout ../dotfiles-main main
+git -C dotfiles-main sparse-checkout set --no-cone '/wallpapers/'
+git -C dotfiles-main checkout main
+```
+
 **2️⃣ Enter the `dotfiles` folder, add execution permissions, and run `install.sh` as your normal user**
 
 ```sh
