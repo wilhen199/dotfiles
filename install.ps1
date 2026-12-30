@@ -72,22 +72,30 @@ if (-not $env:POSH_THEMES_PATH) { $env:POSH_THEMES_PATH = $themesDir }
 # 8. Create the PowerShell profile if it does not exist
 if (!(Test-Path $PROFILE)) { New-Item -ItemType File -Path $PROFILE -Force | Out-Null }
 
-# 9. Install Hack Nerd Font
-Write-Host "`n=== Installing Hack Nerd Font... ===" -ForegroundColor Cyan
-
+# 9. Install Hack Nerd Font (skipped if it is already installed)
 $pathZip = "$env:TEMP\Hack.zip"
 $folderExtr = "$env:TEMP\FontExtract_$([guid]::NewGuid())"
 
-$fontUrl = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Hack.zip"
-Invoke-WebRequest -Uri $fontUrl -OutFile $pathZip
-Expand-Archive -Path $pathZip -DestinationPath $folderExtr -Force
+$fontInstalled = (Test-Path "$env:windir\Fonts\HackNerdFont-Regular.ttf") -or
+                 (Test-Path "$env:LOCALAPPDATA\Microsoft\Windows\Fonts\HackNerdFont-Regular.ttf")
 
-$shell = New-Object -ComObject Shell.Application
-$folderFonts = $shell.Namespace(0x14)
+if ($fontInstalled) {
+    Write-Host "`n=== Hack Nerd Font already installed, skipping ===" -ForegroundColor Green
+}
+else {
+    Write-Host "`n=== Installing Hack Nerd Font... ===" -ForegroundColor Cyan
 
-Get-ChildItem -Path $folderExtr -Filter "*.ttf" | ForEach-Object {
-    $folderFonts.CopyHere($_.FullName, 0x10)
-    Write-Host "Installed font: $($_.Name)" -ForegroundColor Green
+    $fontUrl = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Hack.zip"
+    Invoke-WebRequest -Uri $fontUrl -OutFile $pathZip
+    Expand-Archive -Path $pathZip -DestinationPath $folderExtr -Force
+
+    $shell = New-Object -ComObject Shell.Application
+    $folderFonts = $shell.Namespace(0x14)
+
+    Get-ChildItem -Path $folderExtr -Filter "*.ttf" | ForEach-Object {
+        $folderFonts.CopyHere($_.FullName, 0x10)
+        Write-Host "Installed font: $($_.Name)" -ForegroundColor Green
+    }
 }
 
 # 10. Link dotfiles: the files on this machine become symlinks to the repo

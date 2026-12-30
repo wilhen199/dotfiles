@@ -10,6 +10,7 @@ Customize your Windows Terminal with **Oh My Posh** for a more attractive and fu
 - [What kind of instalation do you want?](#what-installation)
   - [📂 Manual](#manual)
   - [📂 Automated](#auto)
+- [🔄 Day-to-day use](#daily)
 - [🖼️ Screenshots](#screenshots)
 - [📢 Notes](#-notes)
 
@@ -68,10 +69,9 @@ notepad $PROFILE
 
 3️⃣ **Restore Windows Terminal configuration**:
 
-Copy the content of  `PS_Profile` and paste into the newly opened file (step 1):
+Copy the content of  `PS_profile.ps1` and paste into the newly opened file (step 2), or add only the Oh My Posh line:
 
 ```powershell
-Import-Module -Name Terminal-Icons
 oh-my-posh init pwsh --config "$env:POSH_THEMES_PATH/WF.omp.json" | Invoke-Expression
 ```
 
@@ -91,12 +91,44 @@ git clone -b windows https://github.com/wilhen199/dotfiles.git dotfiles
 
 Script will install:
 
-- [Oh My Posh](https://ohmyposh.dev/docs/)
-- Font [Hack Nerd Font](https://www.nerdfonts.com/font-downloads)
+- [Oh My Posh](https://ohmyposh.dev/docs/) and all its themes
+- Font [Hack Nerd Font](https://www.nerdfonts.com/font-downloads) (latest version)
 - [Microsoft.Coreutils](https://learn.microsoft.com/eu-es/windows/core-utils/overview)
 - `bat` - it's like `cat` but on steroids 😂
 - `lsd` - it's like `ls` but on steroids 😂
 - `fzf` - interactive search in the terminal
+- PowerShell modules `PSFzf` and `Terminal-Icons`
+
+`bat`, `lsd` and `fzf` are installed with `--scope machine` (winget does not allow user-scope packages from an elevated terminal), so they are available to every user of the PC.
+
+**3️⃣ Symbolic links**
+
+The script does not copy the config files, it links them to the repo:
+
+| Repo file | Linked at |
+|---|---|
+| `PS_profile.ps1` | `$PROFILE` |
+| `WT_settings.json` | Windows Terminal `settings.json` |
+| `WF.omp.json` | `$env:POSH_THEMES_PATH\WF.omp.json` |
+
+If a file already exists, it is moved to `<file>.bak` first (never deleted). If creating a link fails, the original file is put back.
+
+**4️⃣ Close and reopen Windows Terminal**
+
+> ⚠️ Every user of the PC needs to run `install.ps1` once to get their own links and modules.
+
+[⬆️ Back to index](#-index)
+
+---
+
+## 🔄 Day-to-day use <a id="daily"></a>
+
+Because the local files are links to the repo, editing the profile or the Windows Terminal settings already edits the repo.
+
+- `sync-dotfiles.ps1` — shows the changes, asks for confirmation, then commits and pushes (`git add -u` + `ico/`; a new file must be added manually the first time).
+- `restore-dotfiles.ps1` — pulls the latest changes from GitHub (on a new PC, run `install.ps1` instead).
+
+> ⚠️ `git checkout <file>` discards uncommitted changes of that file. Run `sync-dotfiles.ps1` before experimenting.
 
 [⬆️ Back to index](#-index)
 
