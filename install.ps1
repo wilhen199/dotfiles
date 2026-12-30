@@ -149,13 +149,13 @@ Write-Host "`n=== Installing Coreutils... ===" -ForegroundColor Cyan
 winget install Microsoft.Coreutils --accept-package-agreements --accept-source-agreements
 
 Write-Host "`n=== Installing bat... ===" -ForegroundColor Cyan
-winget install sharkdp.bat --accept-package-agreements --accept-source-agreements
+winget install sharkdp.bat --scope machine --accept-package-agreements --accept-source-agreements
 
 Write-Host "`n=== Installing lsd... ===" -ForegroundColor Cyan
-winget install -e --id lsd-rs.lsd --accept-package-agreements --accept-source-agreements
+winget install -e --id lsd-rs.lsd --scope machine --accept-package-agreements --accept-source-agreements
 
 Write-Host "`n=== Installing fzf... ===" -ForegroundColor Cyan
-winget install -e --id junegunn.fzf --accept-package-agreements --accept-source-agreements
+winget install -e --id junegunn.fzf --scope machine --accept-package-agreements --accept-source-agreements
 
 # 12. Install PowerShell modules (PSFzf, Terminal-Icons)
 Write-Host "`n=== Installing PowerShell modules... ===" -ForegroundColor Cyan
@@ -184,7 +184,16 @@ Remove-Item $folderExtr -Recurse -Force -ErrorAction SilentlyContinue
 
 # 14. Verification
 Write-Host "`n=== Verification ===" -ForegroundColor Cyan
-Get-Command bat, lsd, fzf -ErrorAction SilentlyContinue | Select-Object Name, Source
+Update-SessionEnvironment
+foreach ($tool in 'bat', 'lsd', 'fzf') {
+    $cmd = Get-Command $tool -ErrorAction SilentlyContinue
+    if ($cmd) {
+        Write-Host "✅ $tool -> $($cmd.Source)" -ForegroundColor Green
+    }
+    else {
+        Write-Host "❌ $tool NOT found. Install it manually: winget install <id> (see step 11), then reopen the terminal." -ForegroundColor Red
+    }
+}
 Get-Module -ListAvailable PSFzf, Terminal-Icons | Select-Object Name, Version
 Write-Host "Theme file: $themesDir\WF.omp.json -> $(Test-Path "$themesDir\WF.omp.json")"
 Write-Host "POSH_THEMES_PATH: $([Environment]::GetEnvironmentVariable('POSH_THEMES_PATH', 'User'))"
