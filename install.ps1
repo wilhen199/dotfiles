@@ -90,12 +90,17 @@ else {
     Invoke-WebRequest -Uri $fontUrl -OutFile $pathZip
     Expand-Archive -Path $pathZip -DestinationPath $folderExtr -Force
 
-    # Copy straight to the user fonts folder and register it: no Windows popup,
-    # existing files are overwritten.
+    # Copy straight to the user fonts folder and register it: no Windows popup.
+    # Fonts that are already installed are kept as they are: Windows Terminal uses
+    # Hack Nerd Font and keeps the files locked, so they cannot be overwritten anyway.
     $regPath = "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts"
     if (-not (Test-Path $userFonts)) { New-Item -ItemType Directory -Path $userFonts -Force | Out-Null }
 
     Get-ChildItem -Path $folderExtr -Filter "*.ttf" | ForEach-Object {
+        if (Test-Path -LiteralPath "$userFonts\$($_.Name)") {
+            Write-Host "Already installed: $($_.Name)" -ForegroundColor DarkGray
+            return
+        }
         try {
             Copy-Item -LiteralPath $_.FullName -Destination "$userFonts\$($_.Name)" -Force -ErrorAction Stop
             # Drop old registrations of this file so it is not listed twice
@@ -106,7 +111,6 @@ else {
             Write-Host "Installed font: $($_.Name)" -ForegroundColor Green
         }
         catch {
-            # e.g. the file is in use by a running app: close it and run the script again
             Write-Host "⚠️ Could not install $($_.Name): $($_.Exception.Message)" -ForegroundColor Yellow
         }
     }
