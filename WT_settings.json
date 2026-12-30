@@ -1,128 +1,118 @@
 {
-    "$help": "https://aka.ms/terminal-documentation",
-    "$schema": "https://aka.ms/terminal-profiles-schema",
-    "actions":
-    [
-        {
-            "command":
-            {
-                "action": "globalSummon",
-                "monitor": "toMouse"
-            },
-            "id": "User.globalSummon.51A3D78C"
-        }
-    ],
-    "centerOnLaunch": true,
-    "copyFormatting": "none",
-    "copyOnSelect": false,
-    "defaultProfile": "{574e775e-4f2a-5b96-ac1e-a2962a402336}",
-    "disabledProfileSources":
-    [
-        "Windows.Terminal.VisualStudio",
-        "Windows.Terminal.Azure"
-    ],
-    "initialCols": 120,
-    "initialRows": 40,
-    "keybindings":
-    [
-        {
-            "id": "User.globalSummon.51A3D78C",
-            "keys": "ctrl+alt+t"
-        },
-        {
-            "id": "Terminal.FindText",
-            "keys": "ctrl+shift+f"
-        },
-        {
-            "id": "Terminal.PasteFromClipboard",
-            "keys": "ctrl+v"
-        },
-        {
-            "id": "Terminal.CopyToClipboard",
-            "keys": "ctrl+c"
-        },
-        {
-            "id": "Terminal.DuplicatePaneAuto",
-            "keys": "alt+shift+d"
-        }
-    ],
-    "launchMode": "default",
-    "newTabMenu":
-    [
-        {
-            "type": "remainingProfiles"
-        }
-    ],
-    "profiles":
+  "$help": "https://aka.ms/terminal-documentation",
+  "$schema": "https://aka.ms/terminal-profiles-schema",
+  "actions": [
     {
-        "defaults":
-        {
-            "font":
-            {
-                "face": "Hack Nerd Font"
-            },
-            "opacity": 95,
-            "tabTitle": "Wilhen"
-        },
-        "list":
-        [
-            {
-                "font":
-                {
-                    "face": "Hack Nerd Font"
-                },
-                "guid": "{574e775e-4f2a-5b96-ac1e-a2962a402336}",
-                "hidden": false,
-                "name": "PowerShell",
-                "source": "Windows.Terminal.PowershellCore",
-                "suppressApplicationTitle": true,
-                "tabTitle": "Windows"
-            },
-            {
-                "guid": "{4b22497e-1e60-571f-afa8-51c34241615a}",
-                "hidden": false,
-                "icon": "C:\\ProgramData\\dotfiles\\ico\\fedora.ico",
-                "name": "FedoraLinux-44",
-                "source": "Microsoft.WSL",
-                "suppressApplicationTitle": true,
-                "tabTitle": "Fedora"
-            },
-            {
-                "colorScheme": "Campbell",
-                "guid": "{d92d98a1-dc45-5581-a1b4-23a96adf76cc}",
-                "hidden": false,
-                "icon": "C:\\ProgramData\\dotfiles\\ico\\ubuntu.ico",
-                "name": "Ubuntu",
-                "source": "Microsoft.WSL",
-                "tabColor": null,
-                "tabTitle": "zqz"
-            },
-            {
-                "commandline": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
-                "guid": "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}",
-                "hidden": true,
-                "name": "Windows PowerShell"
-            },
-            {
-                "commandline": "%SystemRoot%\\System32\\cmd.exe",
-                "guid": "{0caa0dad-35be-5f56-a8ff-afceeeaa6101}",
-                "hidden": true,
-                "name": "S\u00edmbolo del sistema"
-            },
-            {
-                "guid": "{e0a5f61e-70d9-5ab2-88da-83db3a641de1}",
-                "hidden": false,
-                "name": "AzureLinux-4",
-                "source": "Microsoft.WSL"
-            },
-            {
-                "guid": "{c12e3fbf-27e1-584e-b647-5d03ed54b673}",
-                "hidden": false,
-                "name": "archlinux",
-                "source": "Microsoft.WSL"
-            }
-        ]
+      "command": {
+        "action": "globalSummon",
+        "monitor": "toMouse"
+      },
+      "id": "User.globalSummon.51A3D78C"
+    }
+  ],
+  "centerOnLaunch": true,
+  "copyFormatting": "none",
+  "copyOnSelect": false,
+  "defaultProfile": "{574e775e-4f2a-5b96-ac1e-a2962a402336}",
+  "disabledProfileSources": [
+    "Windows.Terminal.VisualStudio",
+    "Windows.Terminal.Azure"
+  ],
+  "initialCols": 120,
+  "initialRows": 40,
+  "keybindings": [
+    {
+      "id": "User.globalSummon.51A3D78C",
+      "keys": "ctrl+alt+t"
     },
-    "schemes": [],
-    "themes": []
+    {
+      "id": "Terminal.FindText",
+      "keys": "ctrl+shift+f"
+    },
+    {
+      "id": "Terminal.PasteFromClipboard",
+      "keys": "ctrl+v"
+    },
+    {
+      "id": "Terminal.CopyToClipboard",
+      "keys": "ctrl+c"
+    },
+    {
+      "id": "Terminal.DuplicatePaneAuto",
+      "keys": "alt+shift+d"
+    }
+  ],
+  "launchMode": "default",
+  "newTabMenu": [
+    {
+      "type": "remainingProfiles"
+    }
+  ],
+  "profiles": {
+    "defaults": {
+      "font": {
+        "face": "Hack Nerd Font"
+      },
+      "opacity": 95,
+      "tabTitle": "Wilhen"
+    },
+    "list": [
+      {
+        "font": {
+          "face": "Hack Nerd Font"
+        },
+        "guid": "{574e775e-4f2a-5b96-ac1e-a2962a402336}",
+        "hidden": false,
+        "name": "PowerShell",
+        "source": "Windows.Terminal.PowershellCore",
+        "suppressApplicationTitle": true,
+        "tabTitle": "Windows"
+      },
+      {
+        "guid": "{4b22497e-1e60-571f-afa8-51c34241615a}",
+        "hidden": false,
+        "icon": "C:\\ProgramData\\dotfiles\\ico\\fedora.ico",
+        "name": "FedoraLinux-44",
+        "source": "Microsoft.WSL",
+        "suppressApplicationTitle": true,
+        "tabTitle": "Fedora"
+      },
+      {
+        "colorScheme": "Campbell",
+        "guid": "{d92d98a1-dc45-5581-a1b4-23a96adf76cc}",
+        "hidden": false,
+        "icon": "C:\\ProgramData\\dotfiles\\ico\\ubuntu.ico",
+        "name": "Ubuntu",
+        "source": "Microsoft.WSL",
+        "tabColor": null,
+        "tabTitle": "zqz"
+      },
+      {
+        "commandline": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "guid": "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}",
+        "hidden": true,
+        "name": "Windows PowerShell"
+      },
+      {
+        "commandline": "%SystemRoot%\\System32\\cmd.exe",
+        "guid": "{0caa0dad-35be-5f56-a8ff-afceeeaa6101}",
+        "hidden": true,
+        "name": "S\u00edmbolo del sistema"
+      },
+      {
+        "guid": "{e0a5f61e-70d9-5ab2-88da-83db3a641de1}",
+        "hidden": false,
+        "name": "AzureLinux-4",
+        "source": "Microsoft.WSL"
+      },
+      {
+        "guid": "{c12e3fbf-27e1-584e-b647-5d03ed54b673}",
+        "hidden": false,
+        "name": "archlinux",
+        "source": "Microsoft.WSL"
+      }
+    ]
+  },
+  "schemes": [],
+  "themes": []
 }
