@@ -72,14 +72,15 @@ if (-not $env:POSH_THEMES_PATH) { $env:POSH_THEMES_PATH = $themesDir }
 # 8. Create the PowerShell profile if it does not exist
 if (!(Test-Path $PROFILE)) { New-Item -ItemType File -Path $PROFILE -Force | Out-Null }
 
-# 9. Install Hack Nerd Font (skipped if it is already installed)
+# 9. Install Hack Nerd Font for the current user (skipped if the 12 files are already there)
 $pathZip = "$env:TEMP\Hack.zip"
 $folderExtr = "$env:TEMP\FontExtract_$([guid]::NewGuid())"
+$userFonts = "$env:LOCALAPPDATA\Microsoft\Windows\Fonts"
+$fontsExpected = 12   # number of .ttf files in Hack.zip
 
-$fontInstalled = (Test-Path "$env:windir\Fonts\HackNerdFont-Regular.ttf") -or
-                 (Test-Path "$env:LOCALAPPDATA\Microsoft\Windows\Fonts\HackNerdFont-Regular.ttf")
+$fontCount = @(Get-ChildItem "$env:windir\Fonts\HackNerdFont*", "$userFonts\HackNerdFont*" -ErrorAction SilentlyContinue).Count
 
-if ($fontInstalled) {
+if ($fontCount -ge $fontsExpected) {
     Write-Host "`n=== Hack Nerd Font already installed, skipping ===" -ForegroundColor Green
 }
 else {
@@ -89,12 +90,25 @@ else {
     Invoke-WebRequest -Uri $fontUrl -OutFile $pathZip
     Expand-Archive -Path $pathZip -DestinationPath $folderExtr -Force
 
-    $shell = New-Object -ComObject Shell.Application
-    $folderFonts = $shell.Namespace(0x14)
+    # Copy straight to the user fonts folder and register it: no Windows popup,
+    # existing files are overwritten.
+    $regPath = "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts"
+    if (-not (Test-Path $userFonts)) { New-Item -ItemType Directory -Path $userFonts -Force | Out-Null }
 
     Get-ChildItem -Path $folderExtr -Filter "*.ttf" | ForEach-Object {
-        $folderFonts.CopyHere($_.FullName, 0x10)
-        Write-Host "Installed font: $($_.Name)" -ForegroundColor Green
+        try {
+            Copy-Item -LiteralPath $_.FullName -Destination "$userFonts\$($_.Name)" -Force -ErrorAction Stop
+            # Drop old registrations of this file so it is not listed twice
+            $target = "$userFonts\$($_.Name)"
+            (Get-ItemProperty $regPath).PSObject.Properties | Where-Object { $_.Value -eq $target } |
+                ForEach-Object { Remove-ItemProperty -Path $regPath -Name $_.Name -ErrorAction SilentlyContinue }
+            New-ItemProperty -Path $regPath -Name "$($_.BaseName) (TrueType)" -Value "$userFonts\$($_.Name)" -PropertyType String -Force | Out-Null
+            Write-Host "Installed font: $($_.Name)" -ForegroundColor Green
+        }
+        catch {
+            # e.g. the file is in use by a running app: close it and run the script again
+            Write-Host "⚠️ Could not install $($_.Name): $($_.Exception.Message)" -ForegroundColor Yellow
+        }
     }
 }
 
