@@ -59,6 +59,6 @@ if (Test-Path $wallPath) {
         }
     }
     else {
-        Write-Host "✅ No new wallpapers" -ForegroundColor Green
+        Write-Host "`n✅ No new wallpapers" -ForegroundColor Green
     }
 }
