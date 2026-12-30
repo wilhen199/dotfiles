@@ -72,31 +72,43 @@ if (-not $env:POSH_THEMES_PATH) { $env:POSH_THEMES_PATH = $themesDir }
 # 8. Create the PowerShell profile if it does not exist
 if (!(Test-Path $PROFILE)) { New-Item -ItemType File -Path $PROFILE -Force | Out-Null }
 
-# 9. Install Hack Nerd Font for the current user (skipped if the 12 files are already there)
-$pathZip = "$env:TEMP\Hack.zip"
-$folderExtr = "$env:TEMP\FontExtract_$([guid]::NewGuid())"
+# 9. Install Nerd Fonts for the current user.
+#    Each font is skipped if all its files are already installed.
+#    Hack: terminal. Agave: VS Code.
 $userFonts = "$env:LOCALAPPDATA\Microsoft\Windows\Fonts"
-$fontsExpected = 12   # number of .ttf files in Hack.zip
+$regPath = "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts"
 
-$fontCount = @(Get-ChildItem "$env:windir\Fonts\HackNerdFont*", "$userFonts\HackNerdFont*" -ErrorAction SilentlyContinue).Count
+# Name = download name in nerd-fonts releases, Count = number of .ttf files in the archive
+$fonts = @(
+    @{ Name = "Hack"; Count = 12 }
+    @{ Name = "Agave"; Count = 6 }
+)
 
-if ($fontCount -ge $fontsExpected) {
-    Write-Host "`n=== Hack Nerd Font already installed, skipping ===" -ForegroundColor Green
-}
-else {
-    Write-Host "`n=== Installing Hack Nerd Font... ===" -ForegroundColor Cyan
+foreach ($font in $fonts) {
+    $name = $font.Name
+    $installed = @(Get-ChildItem "$env:windir\Fonts\${name}NerdFont*", "$userFonts\${name}NerdFont*" -ErrorAction SilentlyContinue).Count
 
-    $fontUrl = "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Hack.zip"
-    Invoke-WebRequest -Uri $fontUrl -OutFile $pathZip
-    Expand-Archive -Path $pathZip -DestinationPath $folderExtr -Force
+    if ($installed -ge $font.Count) {
+        Write-Host "`n=== $name Nerd Font already installed, skipping ===" -ForegroundColor Green
+        continue
+    }
 
-    # Copy straight to the user fonts folder and register it: no Windows popup.
-    # Fonts that are already installed are kept as they are: Windows Terminal uses
-    # Hack Nerd Font and keeps the files locked, so they cannot be overwritten anyway.
-    $regPath = "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts"
+    Write-Host "`n=== Installing $name Nerd Font... ===" -ForegroundColor Cyan
+
+    # .tar.xz is ~6x smaller than the .zip; tar.exe is included in Windows 10/11
+    $archive = "$env:TEMP\$name.tar.xz"
+    $extractDir = "$env:TEMP\FontExtract_$([guid]::NewGuid())"
+    Invoke-WebRequest -Uri "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/$name.tar.xz" -OutFile $archive
+    New-Item -ItemType Directory -Path $extractDir -Force | Out-Null
+    tar -xf $archive -C $extractDir
+    if ($LASTEXITCODE -ne 0) { Write-Host "❌ Could not extract $archive" -ForegroundColor Red }
+
+    # Copy straight to the user fonts folder and register it: no Windo      ws popup.
+    # Fonts that are already installed are kept as they are: apps that use the font
+    # (Windows Terminal, VS Code) keep the files locked, so they cannot be overwritten anyway.
     if (-not (Test-Path $userFonts)) { New-Item -ItemType Directory -Path $userFonts -Force | Out-Null }
 
-    Get-ChildItem -Path $folderExtr -Filter "*.ttf" | ForEach-Object {
+    Get-ChildItem -Path $extractDir -Filter "*.ttf" | ForEach-Object {
         if (Test-Path -LiteralPath "$userFonts\$($_.Name)") {
             Write-Host "Already installed: $($_.Name)" -ForegroundColor DarkGray
             return
@@ -106,14 +118,17 @@ else {
             # Drop old registrations of this file so it is not listed twice
             $target = "$userFonts\$($_.Name)"
             (Get-ItemProperty $regPath).PSObject.Properties | Where-Object { $_.Value -eq $target } |
-                ForEach-Object { Remove-ItemProperty -Path $regPath -Name $_.Name -ErrorAction SilentlyContinue }
-            New-ItemProperty -Path $regPath -Name "$($_.BaseName) (TrueType)" -Value "$userFonts\$($_.Name)" -PropertyType String -Force | Out-Null
+            ForEach-Object { Remove-ItemProperty -Path $regPath -Name $_.Name -ErrorAction SilentlyContinue }
+            New-ItemProperty -Path $regPath -Name "$($_.BaseName) (TrueType)" -Value $target -PropertyType String -Force | Out-Null
             Write-Host "Installed font: $($_.Name)" -ForegroundColor Green
         }
         catch {
             Write-Host "⚠️ Could not install $($_.Name): $($_.Exception.Message)" -ForegroundColor Yellow
         }
     }
+
+    Remove-Item $archive -Force -ErrorAction SilentlyContinue
+    Remove-Item $extractDir -Recurse -Force -ErrorAction SilentlyContinue
 }
 
 # 10. Link dotfiles: the files on this machine become symlinks to the repo
@@ -170,7 +185,7 @@ foreach ($source in $dotfiles.Keys) {
     }
 }
 
-# 10b. Icons of the Windows Terminal profiles (Fedora, Ubuntu).
+# 11. Icons of the Windows Terminal profiles (Fedora, Ubuntu).
 #      The PowerToys command palette only understands a full absolute path, so they are copied
 #      to C:\ProgramData, a path that is the same for every user (no user name in it).
 $iconsDir = "$env:ProgramData\dotfiles\ico"
@@ -178,7 +193,7 @@ New-Item -ItemType Directory -Path $iconsDir -Force | Out-Null
 Copy-Item -Path "$dotfilesPath\ico\*.ico" -Destination $iconsDir -Force
 Write-Host "🖼️ Icons copied to $iconsDir" -ForegroundColor Green
 
-# 11. Install Coreutils, bat, lsd, fzf
+# 12. Install Coreutils, bat, lsd, fzf
 Write-Host "`n=== Installing Coreutils... ===" -ForegroundColor Cyan
 winget install Microsoft.Coreutils --accept-package-agreements --accept-source-agreements
 
@@ -196,7 +211,7 @@ winget install -e --id junegunn.fzf --scope machine --accept-package-agreements 
 Write-Host "`n=== Fixing permissions of machine-scope packages... ===" -ForegroundColor Cyan
 icacls "$env:ProgramFiles\WinGet\Packages" /grant "*S-1-5-32-545:(OI)(CI)RX" /T /C /Q | Out-Null
 
-# 12. Install PowerShell modules (PSFzf, Terminal-Icons)
+# 13. Install PowerShell modules (PSFzf, Terminal-Icons)
 Write-Host "`n=== Installing PowerShell modules... ===" -ForegroundColor Cyan
 
 if (-not (Get-PackageProvider -Name NuGet -ErrorAction SilentlyContinue)) {
@@ -217,10 +232,6 @@ foreach ($module in $modules) {
     }
 }
 
-# 13. Clean up temp files
-Remove-Item $pathZip -Force -ErrorAction SilentlyContinue
-Remove-Item $folderExtr -Recurse -Force -ErrorAction SilentlyContinue
-
 # 14. Verification
 Write-Host "`n=== Verification ===" -ForegroundColor Cyan
 Update-SessionEnvironment
@@ -230,7 +241,7 @@ foreach ($tool in 'bat', 'lsd', 'fzf') {
         Write-Host "✅ $tool -> $($cmd.Source)" -ForegroundColor Green
     }
     else {
-        Write-Host "❌ $tool NOT found. Install it manually: winget install <id> (see step 11), then reopen the terminal." -ForegroundColor Red
+        Write-Host "❌ $tool NOT found. Install it manually: winget install <id> (see step 12), then reopen the terminal." -ForegroundColor Red
     }
 }
 Get-Module -ListAvailable PSFzf, Terminal-Icons | Select-Object Name, Version
