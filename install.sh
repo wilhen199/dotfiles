@@ -19,9 +19,9 @@ PLUGIN_DIR="/usr/share/zsh-plugins"
 # Directory where the font files will be installed
 FONT_DIR="$HOME/.local/share/fonts/HackNerdFont"
 
-# Font archives inside the repository "fonts" folder to install.
-# Add more names here (for example "Agave.zip") if you need them later.
-FONT_ARCHIVES=("Hack.zip")
+# Hack Nerd Font: latest release, and number of .ttf files it contains
+FONT_URL="https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Hack.tar.xz"
+FONTS_EXPECTED=12
 
 info() { echo -e "\n\e[0;36m🔄 $1\e[0m"; } # blue / cyan
 ok()   { echo -e "\n\e[0;32m✅ $1\e[0m"; } # green
@@ -58,7 +58,7 @@ info "Detected distribution: $DISTRO_ID\n"
 if [ "$DISTRO_ID" = "arch" ] || [[ " $DISTRO_LIKE " == *" arch "* ]]; then
     info "Installing packages with pacman...\n"
     sudo pacman -S --needed --noconfirm git curl zsh zsh-syntax-highlighting \
-        zsh-autosuggestions bat lsd fzf xclip unzip fontconfig
+        zsh-autosuggestions bat lsd fzf xclip tar xz fontconfig
 
     # Arch installs the plugins under /usr/share/zsh/plugins
     SYNTAX_SRC="/usr/share/zsh/plugins/zsh-syntax-highlighting"
@@ -67,7 +67,7 @@ if [ "$DISTRO_ID" = "arch" ] || [[ " $DISTRO_LIKE " == *" arch "* ]]; then
 elif [ "$DISTRO_ID" = "fedora" ] || [[ " $DISTRO_LIKE " == *" fedora "* ]]; then
     info "Installing packages with dnf...\n"
     sudo dnf install -y git curl zsh zsh-syntax-highlighting \
-        zsh-autosuggestions bat lsd fzf xclip unzip fontconfig
+        zsh-autosuggestions bat lsd fzf xclip tar xz fontconfig
 
     # Fedora installs the plugins directly under /usr/share
     SYNTAX_SRC="/usr/share/zsh-syntax-highlighting"
@@ -77,7 +77,7 @@ elif [ "$DISTRO_ID" = "ubuntu" ] || [ "$DISTRO_ID" = "debian" ] || [[ " $DISTRO_
     info "Installing packages with apt...\n"
     sudo apt update
     sudo apt install -y git curl zsh zsh-syntax-highlighting \
-        zsh-autosuggestions bat lsd fzf xclip unzip fontconfig
+        zsh-autosuggestions bat lsd fzf xclip tar xz-utils fontconfig
 
     # Debian and Ubuntu install the plugins directly under /usr/share
     SYNTAX_SRC="/usr/share/zsh-syntax-highlighting"
@@ -146,32 +146,29 @@ else
     git -C "$REPO_PATH" pull --ff-only origin "$REPO_BRANCH"
 fi
 
-# 9. Install the Nerd Fonts listed in FONT_ARCHIVES from the repository
-info "Installing Nerd Fonts..."
-mkdir -p "$FONT_DIR"
+# 9. Install Hack Nerd Font for the current user (skipped if all its files are already there)
+count_fonts() {
+    find "$HOME/.local/share/fonts" "$HOME/.fonts" /usr/share/fonts /usr/local/share/fonts \
+        -name "HackNerdFont*.ttf" -printf '%f\n' 2>/dev/null | sort -u | wc -l
+}
 
-for archive_name in "${FONT_ARCHIVES[@]}"; do
-    archive_path="$REPO_PATH/fonts/$archive_name"
+if [ "$(count_fonts)" -ge "$FONTS_EXPECTED" ]; then
+    ok "Hack Nerd Font is already installed, skipping."
+else
+    info "Installing Hack Nerd Font..."
+    FONT_TEMP=$(mktemp)
+    mkdir -p "$FONT_DIR"
 
-    if [ ! -f "$archive_path" ]; then
-        die " Font archive not found: $archive_path"
-        exit 1
+    # A failed download only shows a warning, so the rest of the setup can finish
+    if curl -fL --progress-bar -o "$FONT_TEMP" "$FONT_URL" &&
+        tar -xJf "$FONT_TEMP" -C "$FONT_DIR" --wildcards '*.ttf'; then
+        fc-cache -f "$HOME/.local/share/fonts"
+        ok "Installed Hack Nerd Font ($(count_fonts) files)."
+    else
+        warn "Could not install Hack Nerd Font. Run install.sh again to retry."
     fi
-
-    info "Extracting $archive_name..."
-    unzip -o -q "$archive_path" -d "$FONT_DIR"
-done
-
-# Count the font files that are now installed
-FONT_COUNT=$(find "$FONT_DIR" -type f \( -iname "*.ttf" -o -iname "*.otf" \) | wc -l)
-
-if [ "$FONT_COUNT" -eq 0 ]; then
-    die " No font files were extracted to $FONT_DIR"
-    exit 1
+    rm -f "$FONT_TEMP"
 fi
-
-fc-cache -f "$HOME/.local/share/fonts"
-ok " Installed $FONT_COUNT font files."
 
 # 10. Link the configuration files (existing files are backed up)
 link_file "$REPO_PATH/files/.zshrc" "$HOME/.zshrc"

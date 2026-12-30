@@ -63,13 +63,13 @@ git clone -b linux https://github.com/wilhen199/dotfiles.git ~/dotfiles
 
 ```sh
 # Arch Linux
-sudo pacman -S --needed zsh zsh-syntax-highlighting zsh-autosuggestions bat lsd fzf xclip unzip fontconfig
+sudo pacman -S --needed zsh zsh-syntax-highlighting zsh-autosuggestions bat lsd fzf xclip tar xz fontconfig
 
 # Debian / Ubuntu
-sudo apt install zsh zsh-syntax-highlighting zsh-autosuggestions bat lsd fzf xclip unzip fontconfig
+sudo apt install zsh zsh-syntax-highlighting zsh-autosuggestions bat lsd fzf xclip tar xz-utils fontconfig
 
 # Fedora
-sudo dnf install zsh zsh-syntax-highlighting zsh-autosuggestions bat lsd fzf xclip unzip fontconfig
+sudo dnf install zsh zsh-syntax-highlighting zsh-autosuggestions bat lsd fzf xclip tar xz fontconfig
 ```
 
 3️⃣ **Install Oh My Zsh and Powerlevel10k** without changing your `.zshrc` or default shell:
@@ -79,11 +79,12 @@ RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubuserconte
 git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ~/powerlevel10k
 ```
 
-4️⃣ **Install the Hack Nerd Font** from the `fonts` folder of the repository:
+4️⃣ **Install the Hack Nerd Font** from the latest [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts/releases/latest) release:
 
 ```sh
 mkdir -p ~/.local/share/fonts/HackNerdFont
-unzip -o ~/dotfiles/fonts/Hack.zip -d ~/.local/share/fonts/HackNerdFont
+curl -fL -o /tmp/Hack.tar.xz https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Hack.tar.xz
+tar -xJf /tmp/Hack.tar.xz -C ~/.local/share/fonts/HackNerdFont
 fc-cache -f ~/.local/share/fonts
 ```
 
@@ -137,9 +138,9 @@ Script will install:
 - Zsh, with Oh My Zsh and the plugins `sudo`, `copydir`, and `copyfile`
 - [Powerlevel10k](https://github.com/romkatv/powerlevel10k)
 - `zsh-syntax-highlighting` and `zsh-autosuggestions`
-- Font Hack Nerd Font
+- Hack Nerd Font, downloaded from its latest release (skipped if it is already installed)
 - `bat`, `lsd`, and `fzf` (with its key bindings and completion)
-- `xclip`, `unzip`, and `fontconfig`
+- `xclip`, `tar`, `xz`, and `fontconfig`
 - Links for `.zshrc` and `.p10k.zsh`, backing up any existing files
 - Zsh as the default shell for your user and for root, with the same configuration
 
