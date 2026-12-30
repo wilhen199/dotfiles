@@ -1,2 +1,2 @@
-dconf load /com/gexperts/Tilix/ < tilix_backup.conf
+dconf load /com/gexperts/Tilix/ < ~/dotfiles/tilix/tilix_backup.conf
 

@@ -59,9 +59,12 @@ sudo dnf install git curl
 git clone -b linux https://github.com/wilhen199/dotfiles.git ~/dotfiles
 ```
 
+<a id="wallpapers"></a>**Wallpapers** (optional): they live in the `main` branch. This downloads only that folder, into `~/dotfiles-main/wallpapers`:
+
 ```sh
-# Get the wallpapers from the main branch (~/dotfiles-main/wallpapers)
-git -C ~/dotfiles worktree add ../dotfiles-main main
+git -C ~/dotfiles worktree add --no-checkout ../dotfiles-main main
+git -C ~/dotfiles-main sparse-checkout set --no-cone '/wallpapers/'
+git -C ~/dotfiles-main checkout main
 ```
 
 2️⃣ **Install the packages** for your distribution:
@@ -153,6 +156,8 @@ Script will install:
 
 When it finishes, open a new terminal. The first time, Powerlevel10k asks you to configure the prompt.
 
+The script does not download the wallpapers. If you want them, run the [wallpapers commands](#wallpapers).
+
 [⬆️ Back to index](#-index)
 
 ---
@@ -169,7 +174,7 @@ Here is a preview of how the configuration should look after the restoration:
 ## 📢 Notes
 
 - **Terminal font:** select **Hack Nerd Font** in your terminal emulator (for example, Tilix). Otherwise the prompt icons will not display.
-- **WSL:** fonts installed inside WSL distribution are not visible to Windows Terminal or VS Code, which run on Windows. To use them there, extract `Hack.zip` and `Agave.zip` on Windows, install the `.ttf` files for all users, and select the font in the settings of each application.
+- **WSL:** fonts installed inside WSL distribution are not visible to Windows Terminal or VS Code, which run on Windows. To use them there, download `Hack.zip` and `Agave.zip` from [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts/releases/latest) on Windows, extract them, install the `.ttf` files for all users, and select the font in the settings of each application.
 - **Debian / Ubuntu:** `bat` is installed as `batcat`. The script creates a `bat` command in `/usr/local/bin`. Some older releases do not include `lsd` in their repositories. If that happens, install it from the [lsd releases page](https://github.com/lsd-rs/lsd/releases).
 - **Root:** the root configuration links point to your home directory. If you change your username or home path, update those links.
 - **Root cache files:** because root uses your Oh My Zsh folder, some cache files may end up owned by root. If you see permission errors, run `sudo chown -R $USER:$USER ~/.oh-my-zsh/cache`.
@@ -183,9 +188,11 @@ Here is a preview of how the configuration should look after the restoration:
   ```
 
   ```sh
-  # Get the wallpapers from the main branch (~/dotfiles-main/wallpapers)
+  # Update the wallpapers, if you downloaded them (~/dotfiles-main/wallpapers)
   git -C ~/dotfiles-main pull
   ```
+
+- **Syncing your changes:** `sync-dotfiles.sh` updates both folders and asks before pushing each one. In `~/dotfiles` it only includes files already tracked by git; in `~/dotfiles-main` it also includes new images, but only inside `wallpapers/`.
 
 [⬆️ Back to index](#-index)
 

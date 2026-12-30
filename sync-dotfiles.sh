@@ -3,11 +3,16 @@
 # Back up the Tilix settings and sync this repository with GitHub.
 # Only files already tracked by git are committed. To add a new file,
 # review it and run "git add <file>" yourself first.
+# If ~/dotfiles-main exists, its wallpapers folder (main branch) is synced too,
+# including new images.
 
 # Configuration
 REPO_URL="https://github.com/wilhen199/dotfiles.git"
 REPO_PATH="$HOME/dotfiles"
 BRANCH="linux"
+
+# Wallpapers: they live in the main branch, in their own folder (git worktree)
+MAIN_PATH="$HOME/dotfiles-main"
 
 # Tilix backup
 TILIX_BACKUP="$REPO_PATH/tilix/tilix_backup.conf"
@@ -37,6 +42,14 @@ update_repo() {
 
     info "🔄 Updating repo..."
     git pull --ff-only origin "$BRANCH" || die "Could not update the repository. Nothing was committed or pushed."
+}
+
+update_wallpapers() {
+    # Optional: skipped on computers that do not have the folder
+    [ -e "$MAIN_PATH/.git" ] || return 0
+
+    info "🔄 Updating wallpapers..."
+    git -C "$MAIN_PATH" pull --ff-only origin main || die "Could not update $MAIN_PATH. Nothing was committed or pushed."
 }
 
 backup_tilix() {
@@ -107,12 +120,48 @@ commit_and_push() {
     ok "Dotfiles synced and pushed to GitHub"
 }
 
+push_wallpapers() {
+    local answer changes unpushed
+
+    [ -e "$MAIN_PATH/.git" ] || return 0
+    cd "$MAIN_PATH" || die "Cannot enter $MAIN_PATH."
+
+    # Unlike the linux branch, new files are included, but only inside wallpapers/
+    changes=$(git status --short --untracked-files=all -- wallpapers)
+    unpushed=$(git rev-list --count origin/main..HEAD) || die "Could not compare with origin/main."
+
+    if [ -z "$changes" ] && [ "$unpushed" -eq 0 ]; then
+        ok "No wallpaper changes to sync"
+        return
+    fi
+
+    info "Wallpaper changes detected:"
+    [ -n "$changes" ] && echo "$changes"
+    [ "$unpushed" -gt 0 ] && echo "Commits not pushed yet: $unpushed"
+
+    printf "Push the wallpapers to GitHub? (y/n) "
+    read -r answer
+    case "$answer" in
+        [yYsS]) ;;
+        *) warn "The wallpapers were not committed or pushed."; return ;;
+    esac
+
+    if [ -n "$changes" ]; then
+        git add -- wallpapers || die "Could not stage the wallpapers."
+        git commit -m "🖼️ Wallpapers sync $(date +'%Y-%m-%d %H:%M')" -- wallpapers || die "Commit failed. Nothing was pushed."
+    fi
+    git push origin main || die "Push failed. The commit is saved locally; run the script again to retry."
+    ok "Wallpapers synced and pushed to GitHub"
+}
+
 # Everything runs from a function so that zsh reads the whole file before
 # "git pull" can replace it.
 main() {
     update_repo
+    update_wallpapers
     backup_tilix
     commit_and_push
+    push_wallpapers
 }
 
 main "$@"
