@@ -61,6 +61,14 @@ Before restore dotfiles, ensure you have the following tools installed:
 git clone -b windows https://github.com/wilhen199/dotfiles.git dotfiles
 ```
 
+<a id="wallpapers"></a>**Wallpapers** (optional): they live in the `main` branch. This downloads only that folder, into `~/dotfiles-main/wallpapers`:
+
+```bash
+git -C dotfiles worktree add --no-checkout ../dotfiles-main main
+git -C dotfiles-main sparse-checkout set --no-cone '/wallpapers/'
+git -C dotfiles-main checkout main
+```
+
 2️⃣ **Get PowerShell PROFILE**:
 
 ```powershell
@@ -85,6 +93,13 @@ oh-my-posh init pwsh --config "$env:POSH_THEMES_PATH/WF.omp.json" | Invoke-Expre
 
 ```bash
 git clone -b windows https://github.com/wilhen199/dotfiles.git dotfiles
+```
+
+```bash
+# Wallpapers: only the wallpapers folder of the main branch (dotfiles-main\wallpapers)
+git -C dotfiles worktree add --no-checkout ../dotfiles-main main
+git -C dotfiles-main sparse-checkout set --no-cone '/wallpapers/'
+git -C dotfiles-main checkout main
 ```
 
 **2️⃣ Enter the `dotfiles` folder and run `install.ps1` using PowerShell 7 or higher as an Administrator**
@@ -125,8 +140,8 @@ If a file already exists, it is moved to `<file>.bak` first (never deleted). If 
 
 Because the local files are links to the repo, editing the profile or the Windows Terminal settings already edits the repo.
 
-- `sync-dotfiles.ps1` — shows the changes, asks for confirmation, then commits and pushes (`git add -u` + `ico/`; a new file must be added manually the first time).
-- `restore-dotfiles.ps1` — pulls the latest changes from GitHub (on a new PC, run `install.ps1` instead).
+- `sync-dotfiles.ps1` — shows the changes, asks for confirmation, then commits and pushes (`git add -u` + `ico/`; a new file must be added manually the first time). It does the same for the wallpapers (`dotfiles-main`, branch `main`, new files in `wallpapers/` are added automatically).
+- `restore-dotfiles.ps1` — pulls the latest changes from GitHub, and downloads or updates the wallpapers (only the `wallpapers` folder of `main`) in `dotfiles-main`. On a new PC, run `install.ps1` first.
 
 > ⚠️ `git checkout <file>` discards uncommitted changes of that file. Run `sync-dotfiles.ps1` before experimenting.
 
